@@ -1,0 +1,163 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Audit Logs</h1>
+    <p class="page-subtitle">System activity and security audit trail</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="filter-bar">
+    <form method="GET" action="/audit-logs" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;width:100%">
+      <div class="search-bar" style="flex:1;min-width:200px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" name="search" placeholder="Search by username, description, IP..." value="<%= filters.search %>">
+      </div>
+      <select name="module" class="form-control" style="width:160px">
+        <option value="">All Modules</option>
+        <% modules.forEach(m => { %>
+          <option value="<%= m %>" <%= filters.module === m ? 'selected' : '' %>><%= m %></option>
+        <% }) %>
+      </select>
+      <select name="status" class="form-control" style="width:120px">
+        <option value="">All Status</option>
+        <option value="Success" <%= filters.status === 'Success' ? 'selected' : '' %>>Success</option>
+        <option value="Failed" <%= filters.status === 'Failed' ? 'selected' : '' %>>Failed</option>
+        <option value="Warning" <%= filters.status === 'Warning' ? 'selected' : '' %>>Warning</option>
+      </select>
+      <input type="date" name="date_from" class="form-control" style="width:140px" value="<%= filters.date_from %>">
+      <input type="date" name="date_to" class="form-control" style="width:140px" value="<%= filters.date_to %>">
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="/audit-logs" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </form>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Module</th>
+          <th>Description</th>
+          <th>IP Address</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (logs && logs.length > 0) { %>
+          <% logs.forEach(log => { %>
+            <tr>
+              <td style="font-size:11px;color:#6c757d;white-space:nowrap">
+                <%= moment(log.created_at).format('MMM DD, YYYY') %><br>
+                <span style="color:#adb5bd"><%= moment(log.created_at).format('HH:mm:ss') %></span>
+              </td>
+              <td>
+                <div style="font-size:12px;font-weight:500"><%= log.username || 'System' %></div>
+                <div style="font-size:10px;color:#adb5bd"><%= log.user_role || '' %></div>
+              </td>
+              <td>
+                <span style="font-size:11px;font-weight:600;font-family:monospace;background:#f0f0f0;padding:2px 6px;border-radius:3px">
+                  <%= log.action %>
+                </span>
+              </td>
+              <td style="font-size:12px"><%= log.module %></td>
+              <td style="font-size:12px;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                <%= log.description || '—' %>
+              </td>
+              <td style="font-size:11px;font-family:monospace;color:#6c757d"><%= log.ip_address || '—' %></td>
+              <td>
+                <% const sc = {'Success':'badge-success','Failed':'badge-danger','Warning':'badge-warning'}; %>
+                <span class="badge <%= sc[log.status] || 'badge-secondary' %>"><%= log.status %></span>
+              </td>
+              <td>
+                <button onclick="viewLogDetail(<%= log.id %>)" class="btn btn-sm btn-outline-secondary btn-icon" title="View Details">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <h3>No audit logs found</h3>
+                <p>No activity matching your filters.</p>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <div class="card-footer">
+      <div class="pagination-info">
+        Showing <%= ((pagination.currentPage - 1) * pagination.perPage) + 1 %> to
+        <%= Math.min(pagination.currentPage * pagination.perPage, pagination.total) %> of
+        <%= pagination.total %> logs
+      </div>
+      <ul class="pagination">
+        <li class="page-item <%= pagination.currentPage === 1 ? 'disabled' : '' %>">
+          <a class="page-link" href="?page=<%= pagination.currentPage - 1 %>&search=<%= filters.search %>&module=<%= filters.module %>&status=<%= filters.status %>">&laquo;</a>
+        </li>
+        <% for (let i = Math.max(1, pagination.currentPage - 2); i <= Math.min(pagination.totalPages, pagination.currentPage + 2); i++) { %>
+          <li class="page-item <%= i === pagination.currentPage ? 'active' : '' %>">
+            <a class="page-link" href="?page=<%= i %>&search=<%= filters.search %>&module=<%= filters.module %>&status=<%= filters.status %>"><%= i %></a>
+          </li>
+        <% } %>
+        <li class="page-item <%= pagination.currentPage === pagination.totalPages ? 'disabled' : '' %>">
+          <a class="page-link" href="?page=<%= pagination.currentPage + 1 %>&search=<%= filters.search %>&module=<%= filters.module %>&status=<%= filters.status %>">&raquo;</a>
+        </li>
+      </ul>
+    </div>
+  <% } %>
+</div>
+
+<!-- Log Detail Modal -->
+<div class="modal-overlay" id="logModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Audit Log Details</div>
+      <button class="modal-close" onclick="document.getElementById('logModal').classList.remove('active')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="logDetail">Loading...</div>
+  </div>
+</div>
+
+<script>
+async function viewLogDetail(id) {
+  document.getElementById('logModal').classList.add('active');
+  document.getElementById('logDetail').innerHTML = '<div style="text-align:center;padding:20px"><span class="loading-spinner"></span></div>';
+  try {
+    const res = await fetch(`/audit-logs/${id}`);
+    const { log } = await res.json();
+    document.getElementById('logDetail').innerHTML = `
+      <div style="display:grid;gap:10px;font-size:13px">
+        <div><strong>Action:</strong> <code style="background:#f0f0f0;padding:2px 6px;border-radius:3px">${log.action}</code></div>
+        <div><strong>Module:</strong> ${log.module}</div>
+        <div><strong>User:</strong> ${log.username || 'System'} (${log.user_role || 'N/A'})</div>
+        <div><strong>Timestamp:</strong> ${new Date(log.created_at).toLocaleString()}</div>
+        <div><strong>IP Address:</strong> ${log.ip_address || 'N/A'}</div>
+        <div><strong>Status:</strong> ${log.status}</div>
+        ${log.description ? `<div><strong>Description:</strong> ${log.description}</div>` : ''}
+        ${log.record_id ? `<div><strong>Record ID:</strong> ${log.record_id} (${log.record_type || ''})</div>` : ''}
+        ${log.old_values ? `<div><strong>Old Values:</strong><pre style="background:#f8f9fa;padding:8px;border-radius:4px;font-size:11px;overflow:auto">${JSON.stringify(log.old_values, null, 2)}</pre></div>` : ''}
+        ${log.new_values ? `<div><strong>New Values:</strong><pre style="background:#f8f9fa;padding:8px;border-radius:4px;font-size:11px;overflow:auto">${JSON.stringify(log.new_values, null, 2)}</pre></div>` : ''}
+        ${log.user_agent ? `<div><strong>User Agent:</strong> <span style="font-size:11px;color:#6c757d">${log.user_agent}</span></div>` : ''}
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('logDetail').innerHTML = '<div style="color:#dc3545">Failed to load log details.</div>';
+  }
+}
+
+document.getElementById('logModal').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('active');
+});
+</script>

@@ -1,0 +1,141 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Client Management</h1>
+    <p class="page-subtitle">Manage registered clients and beneficiaries</p>
+  </div>
+  <div class="page-actions">
+    <a href="/clients/new" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Register Client
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <!-- Filters -->
+  <div class="filter-bar">
+    <form method="GET" action="/clients" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;width:100%">
+      <div class="search-bar" style="flex:1;min-width:200px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" name="search" placeholder="Search by name, client ID, phone..." value="<%= filters.search %>">
+      </div>
+      <select name="status" class="form-control" style="width:140px">
+        <option value="">All Status</option>
+        <option value="Active" <%= filters.status === 'Active' ? 'selected' : '' %>>Active</option>
+        <option value="Inactive" <%= filters.status === 'Inactive' ? 'selected' : '' %>>Inactive</option>
+        <option value="Deceased" <%= filters.status === 'Deceased' ? 'selected' : '' %>>Deceased</option>
+        <option value="Transferred" <%= filters.status === 'Transferred' ? 'selected' : '' %>>Transferred</option>
+      </select>
+      <select name="barangay" class="form-control" style="width:160px">
+        <option value="">All Barangays</option>
+        <% barangays.forEach(b => { %>
+          <option value="<%= b %>" <%= filters.barangay === b ? 'selected' : '' %>><%= b %></option>
+        <% }) %>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="/clients" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </form>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Client ID</th>
+          <th>Full Name</th>
+          <th>Barangay</th>
+          <th>Contact</th>
+          <th>Classification</th>
+          <th>Status</th>
+          <th>Registered</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (clients && clients.length > 0) { %>
+          <% clients.forEach(client => { %>
+            <tr>
+              <td>
+                <span class="client-id-badge"><%= client.client_id %></span>
+              </td>
+              <td>
+                <div style="font-weight:500"><%= client.last_name %>, <%= client.first_name %> <%= client.middle_name ? client.middle_name.charAt(0) + '.' : '' %></div>
+                <div style="font-size:11px;color:#6c757d"><%= client.gender %> &bull; <%= moment().diff(moment(client.date_of_birth), 'years') %> yrs old</div>
+              </td>
+              <td style="font-size:13px"><%= client.barangay %></td>
+              <td style="font-size:12px"><%= client.phone || '—' %></td>
+              <td>
+                <div style="display:flex;flex-wrap:wrap;gap:3px">
+                  <% if (client.is_4ps_beneficiary) { %><span class="badge badge-info" style="font-size:10px">4Ps</span><% } %>
+                  <% if (client.is_pwd) { %><span class="badge badge-primary" style="font-size:10px">PWD</span><% } %>
+                  <% if (client.is_senior_citizen) { %><span class="badge badge-secondary" style="font-size:10px">SC</span><% } %>
+                  <% if (client.is_solo_parent) { %><span class="badge badge-warning" style="font-size:10px">SP</span><% } %>
+                  <% if (!client.is_4ps_beneficiary && !client.is_pwd && !client.is_senior_citizen && !client.is_solo_parent) { %>
+                    <span style="color:#adb5bd;font-size:12px">—</span>
+                  <% } %>
+                </div>
+              </td>
+              <td>
+                <% const sc = { 'Active': 'badge-success', 'Inactive': 'badge-secondary', 'Deceased': 'badge-dark', 'Transferred': 'badge-info' }; %>
+                <span class="badge <%= sc[client.status] || 'badge-secondary' %>"><%= client.status %></span>
+              </td>
+              <td style="font-size:12px;color:#6c757d"><%= moment(client.created_at).format('MMM DD, YYYY') %></td>
+              <td>
+                <div style="display:flex;gap:4px">
+                  <a href="/clients/<%= client.id %>" class="btn btn-sm btn-outline-primary btn-icon" title="View">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </a>
+                  <a href="/clients/<%= client.id %>/edit" class="btn btn-sm btn-outline-secondary btn-icon" title="Edit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </a>
+                  <a href="/applications/new?client_id=<%= client.id %>" class="btn btn-sm btn-outline-secondary btn-icon" title="New Application">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <h3>No clients found</h3>
+                <p>Try adjusting your search filters or register a new client.</p>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <% if (pagination.totalPages > 1) { %>
+    <div class="card-footer">
+      <div class="pagination-info">
+        Showing <%= ((pagination.currentPage - 1) * pagination.perPage) + 1 %> to
+        <%= Math.min(pagination.currentPage * pagination.perPage, pagination.total) %> of
+        <%= pagination.total %> clients
+      </div>
+      <ul class="pagination">
+        <li class="page-item <%= pagination.currentPage === 1 ? 'disabled' : '' %>">
+          <a class="page-link" href="?page=<%= pagination.currentPage - 1 %>&search=<%= filters.search %>&status=<%= filters.status %>&barangay=<%= filters.barangay %>">
+            &laquo;
+          </a>
+        </li>
+        <% for (let i = Math.max(1, pagination.currentPage - 2); i <= Math.min(pagination.totalPages, pagination.currentPage + 2); i++) { %>
+          <li class="page-item <%= i === pagination.currentPage ? 'active' : '' %>">
+            <a class="page-link" href="?page=<%= i %>&search=<%= filters.search %>&status=<%= filters.status %>&barangay=<%= filters.barangay %>"><%= i %></a>
+          </li>
+        <% } %>
+        <li class="page-item <%= pagination.currentPage === pagination.totalPages ? 'disabled' : '' %>">
+          <a class="page-link" href="?page=<%= pagination.currentPage + 1 %>&search=<%= filters.search %>&status=<%= filters.status %>&barangay=<%= filters.barangay %>">
+            &raquo;
+          </a>
+        </li>
+      </ul>
+    </div>
+  <% } %>
+</div>

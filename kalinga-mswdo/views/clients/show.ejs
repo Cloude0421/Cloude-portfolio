@@ -1,0 +1,198 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Client Profile</h1>
+    <p class="page-subtitle">Detailed client information and history</p>
+  </div>
+  <div class="page-actions">
+    <a href="/clients" class="btn btn-outline-secondary btn-sm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back
+    </a>
+    <a href="/clients/<%= client.id %>/edit" class="btn btn-outline-primary btn-sm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Edit
+    </a>
+    <a href="/applications/new?client_id=<%= client.id %>" class="btn btn-primary btn-sm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Application
+    </a>
+  </div>
+</div>
+
+<!-- Profile Header -->
+<div class="card mb-16">
+  <div class="profile-header">
+    <div class="profile-avatar">
+      <%= client.first_name.charAt(0) %><%= client.last_name.charAt(0) %>
+    </div>
+    <div>
+      <div class="profile-name"><%= client.last_name %>, <%= client.first_name %> <%= client.middle_name || '' %> <%= client.suffix || '' %></div>
+      <div class="profile-role"><%= client.occupation || 'No occupation listed' %></div>
+      <div class="profile-id">
+        <span class="client-id-badge" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3)"><%= client.client_id %></span>
+      </div>
+    </div>
+    <div style="margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+      <% const sc = { 'Active': 'badge-success', 'Inactive': 'badge-secondary', 'Deceased': 'badge-dark', 'Transferred': 'badge-info' }; %>
+      <span class="badge <%= sc[client.status] || 'badge-secondary' %>"><%= client.status %></span>
+      <div style="font-size:12px;opacity:0.7">Registered: <%= formatDate(client.created_at) %></div>
+    </div>
+  </div>
+
+  <!-- Classification Badges -->
+  <div style="padding:12px 20px;background:#f8f9fa;border-top:1px solid #e9ecef;display:flex;gap:8px;flex-wrap:wrap">
+    <% if (client.is_4ps_beneficiary) { %><span class="badge badge-info">4Ps Beneficiary</span><% } %>
+    <% if (client.is_pwd) { %><span class="badge badge-primary">Person with Disability</span><% } %>
+    <% if (client.is_senior_citizen) { %><span class="badge badge-secondary">Senior Citizen</span><% } %>
+    <% if (client.is_solo_parent) { %><span class="badge badge-warning">Solo Parent</span><% } %>
+    <% if (client.is_indigenous) { %><span class="badge badge-dark">Indigenous People</span><% } %>
+    <% if (!client.is_4ps_beneficiary && !client.is_pwd && !client.is_senior_citizen && !client.is_solo_parent && !client.is_indigenous) { %>
+      <span style="font-size:12px;color:#adb5bd">No special classification</span>
+    <% } %>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="card">
+  <div class="card-body" style="padding:0">
+    <div class="tab-nav" style="padding:0 20px">
+      <button class="tab-btn active" onclick="switchTab('personal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 10-16 0"/></svg>
+        Personal Info
+      </button>
+      <button class="tab-btn" onclick="switchTab('applications')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+        Applications (<%= client.applications ? client.applications.length : 0 %>)
+      </button>
+      <button class="tab-btn" onclick="switchTab('documents')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+        Documents (<%= client.documents ? client.documents.length : 0 %>)
+      </button>
+    </div>
+
+    <!-- Personal Info Tab -->
+    <div id="tab-personal" class="tab-content active" style="padding:20px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <div>
+          <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-text">Basic Information</div><div class="section-divider-line"></div></div>
+          <div class="detail-grid">
+            <div class="detail-item"><div class="detail-label">Date of Birth</div><div class="detail-value"><%= formatDate(client.date_of_birth) %></div></div>
+            <div class="detail-item"><div class="detail-label">Age</div><div class="detail-value"><%= require('moment')().diff(require('moment')(client.date_of_birth), 'years') %> years old</div></div>
+            <div class="detail-item"><div class="detail-label">Gender</div><div class="detail-value"><%= client.gender %></div></div>
+            <div class="detail-item"><div class="detail-label">Civil Status</div><div class="detail-value"><%= client.civil_status %></div></div>
+            <div class="detail-item"><div class="detail-label">Nationality</div><div class="detail-value"><%= client.nationality %></div></div>
+            <div class="detail-item"><div class="detail-label">Religion</div><div class="detail-value"><%= client.religion || '—' %></div></div>
+            <div class="detail-item"><div class="detail-label">Education</div><div class="detail-value"><%= client.educational_attainment %></div></div>
+            <div class="detail-item"><div class="detail-label">Monthly Income</div><div class="detail-value"><%= client.monthly_income ? 'PHP ' + parseFloat(client.monthly_income).toLocaleString('en-PH', {minimumFractionDigits:2}) : '—' %></div></div>
+          </div>
+
+          <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-text">Address</div><div class="section-divider-line"></div></div>
+          <div class="detail-item">
+            <div class="detail-label">Complete Address</div>
+            <div class="detail-value">
+              <%= [client.house_no, client.street, client.barangay, client.municipality, client.province].filter(Boolean).join(', ') %>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-text">Contact Information</div><div class="section-divider-line"></div></div>
+          <div class="detail-grid">
+            <div class="detail-item"><div class="detail-label">Phone</div><div class="detail-value"><%= client.phone || '—' %></div></div>
+            <div class="detail-item"><div class="detail-label">Email</div><div class="detail-value"><%= client.email || '—' %></div></div>
+            <div class="detail-item"><div class="detail-label">Emergency Contact</div><div class="detail-value"><%= client.emergency_contact_name || '—' %></div></div>
+            <div class="detail-item"><div class="detail-label">Emergency Phone</div><div class="detail-value"><%= client.emergency_contact_phone || '—' %></div></div>
+          </div>
+
+          <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-text">Government IDs</div><div class="section-divider-line"></div></div>
+          <div class="detail-grid">
+            <div class="detail-item"><div class="detail-label">PhilHealth</div><div class="detail-value"><%= client.philhealth_no || '—' %></div></div>
+            <div class="detail-item"><div class="detail-label">SSS</div><div class="detail-value"><%= client.sss_no || '—' %></div></div>
+            <div class="detail-item"><div class="detail-label">TIN</div><div class="detail-value"><%= client.tin_no || '—' %></div></div>
+            <div class="detail-item"><div class="detail-label">Voter ID</div><div class="detail-value"><%= client.voter_id || '—' %></div></div>
+          </div>
+
+          <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-text">Household</div><div class="section-divider-line"></div></div>
+          <div class="detail-grid">
+            <div class="detail-item"><div class="detail-label">Household Size</div><div class="detail-value"><%= client.household_size %> member(s)</div></div>
+            <div class="detail-item"><div class="detail-label">Household Head</div><div class="detail-value"><%= client.household_head || '—' %></div></div>
+          </div>
+        </div>
+      </div>
+
+      <% if (client.notes) { %>
+        <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-text">Notes</div><div class="section-divider-line"></div></div>
+        <div style="background:#f8f9fa;padding:12px;border-radius:6px;font-size:13px;color:#495057"><%= client.notes %></div>
+      <% } %>
+    </div>
+
+    <!-- Applications Tab -->
+    <div id="tab-applications" class="tab-content" style="padding:20px">
+      <% if (client.applications && client.applications.length > 0) { %>
+        <table class="data-table">
+          <thead>
+            <tr><th>Reference No.</th><th>Service</th><th>Status</th><th>Amount</th><th>Date</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <% client.applications.forEach(app => { %>
+              <tr>
+                <td><a href="/applications/<%= app.id %>" style="font-weight:600;color:#1a3a6b"><%= app.reference_no %></a></td>
+                <td style="font-size:12px"><%= app.service ? app.service.name : 'N/A' %></td>
+                <td>
+                  <% const sc2 = {'Pending':'badge-warning','Under Review':'badge-info','Approved':'badge-success','Rejected':'badge-danger','Released':'badge-success','Cancelled':'badge-secondary'}; %>
+                  <span class="badge <%= sc2[app.status] || 'badge-secondary' %>"><%= app.status %></span>
+                </td>
+                <td style="font-size:12px"><%= app.amount_approved ? 'PHP ' + parseFloat(app.amount_approved).toLocaleString() : '—' %></td>
+                <td style="font-size:12px;color:#6c757d"><%= formatDate(app.submission_date, 'MMM DD, YYYY') %></td>
+                <td><a href="/applications/<%= app.id %>" class="btn btn-sm btn-outline-primary">View</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } else { %>
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+          <h3>No Applications</h3>
+          <p>This client has no applications yet.</p>
+          <a href="/applications/new?client_id=<%= client.id %>" class="btn btn-primary" style="margin-top:12px">Create Application</a>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Documents Tab -->
+    <div id="tab-documents" class="tab-content" style="padding:20px">
+      <% if (client.documents && client.documents.length > 0) { %>
+        <table class="data-table">
+          <thead>
+            <tr><th>Document Type</th><th>File Name</th><th>Verified</th><th>Uploaded</th></tr>
+          </thead>
+          <tbody>
+            <% client.documents.forEach(doc => { %>
+              <tr>
+                <td style="font-weight:500"><%= doc.document_type %></td>
+                <td style="font-size:12px"><%= doc.original_name %></td>
+                <td><span class="badge <%= doc.is_verified ? 'badge-success' : 'badge-warning' %>"><%= doc.is_verified ? 'Verified' : 'Pending' %></span></td>
+                <td style="font-size:12px;color:#6c757d"><%= formatDate(doc.created_at) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } else { %>
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/></svg>
+          <h3>No Documents</h3>
+          <p>No documents uploaded for this client.</p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  event.target.closest('.tab-btn').classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+</script>

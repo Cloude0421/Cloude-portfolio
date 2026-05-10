@@ -1,0 +1,292 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Application Details</h1>
+    <p class="page-subtitle">Reference No: <strong><%= application.reference_no %></strong></p>
+  </div>
+  <div class="page-actions">
+    <a href="/applications" class="btn btn-outline-secondary btn-sm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back
+    </a>
+    <% if (currentUser.role !== 'client') { %>
+    <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print
+    </button>
+    <% } %>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+  <div>
+    <!-- Application Info -->
+    <div class="card mb-16">
+      <div class="card-header">
+        <div class="card-title">Application Information</div>
+        <% const sc = {'Pending':'badge-warning','Under Review':'badge-info','For Interview':'badge-primary','Approved':'badge-success','Rejected':'badge-danger','Released':'badge-success','Cancelled':'badge-secondary'}; %>
+        <span class="badge <%= sc[application.status] || 'badge-secondary' %>" style="font-size:13px;padding:5px 12px"><%= application.status %></span>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+          <div class="detail-item"><div class="detail-label">Reference No.</div><div class="detail-value" style="font-weight:700;color:#1a3a6b"><%= application.reference_no %></div></div>
+          <div class="detail-item"><div class="detail-label">Submission Date</div><div class="detail-value"><%= moment(application.submission_date).format('MMMM DD, YYYY HH:mm') %></div></div>
+          <div class="detail-item"><div class="detail-label">Service</div><div class="detail-value"><%= application.service ? application.service.name : 'N/A' %></div></div>
+          <div class="detail-item"><div class="detail-label">Category</div><div class="detail-value"><%= application.service ? application.service.category : 'N/A' %></div></div>
+          <div class="detail-item"><div class="detail-label">Priority</div>
+            <div class="detail-value">
+              <% const pc = {'Normal':'priority-normal','Urgent':'priority-urgent','Emergency':'priority-emergency'}; %>
+              <span class="<%= pc[application.priority] %>"><%= application.priority %></span>
+            </div>
+          </div>
+          <div class="detail-item"><div class="detail-label">Application Type</div><div class="detail-value"><%= application.is_online_application ? 'Online' : 'Walk-in' %></div></div>
+          <div class="detail-item"><div class="detail-label">Amount Requested</div><div class="detail-value"><%= application.amount_requested ? 'PHP ' + parseFloat(application.amount_requested).toLocaleString('en-PH', {minimumFractionDigits:2}) : '—' %></div></div>
+          <div class="detail-item"><div class="detail-label">Amount Approved</div><div class="detail-value" style="color:#28a745;font-weight:600"><%= application.amount_approved ? 'PHP ' + parseFloat(application.amount_approved).toLocaleString('en-PH', {minimumFractionDigits:2}) : '—' %></div></div>
+        </div>
+
+        <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-text">Purpose</div><div class="section-divider-line"></div></div>
+        <div style="background:#f8f9fa;padding:12px;border-radius:6px;font-size:13px;color:#495057"><%= application.purpose %></div>
+
+        <% if (application.remarks) { %>
+          <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-text">Remarks</div><div class="section-divider-line"></div></div>
+          <div style="background:#f8f9fa;padding:12px;border-radius:6px;font-size:13px;color:#495057"><%= application.remarks %></div>
+        <% } %>
+
+        <% if (application.rejection_reason) { %>
+          <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-text">Rejection Reason</div><div class="section-divider-line"></div></div>
+          <div style="background:#fce8e6;padding:12px;border-radius:6px;font-size:13px;color:#c62828"><%= application.rejection_reason %></div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Client Info -->
+    <div class="card mb-16">
+      <div class="card-header">
+        <div class="card-title">Client Information</div>
+        <% if (currentUser.role !== 'client') { %>
+        <a href="/clients/<%= application.client_id %>" class="btn btn-sm btn-outline-primary">View Profile</a>
+        <% } %>
+      </div>
+      <div class="card-body">
+        <% if (application.client) { %>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+            <div class="detail-item"><div class="detail-label">Client ID</div><div class="detail-value"><span class="client-id-badge"><%= application.client.client_id %></span></div></div>
+            <div class="detail-item"><div class="detail-label">Full Name</div><div class="detail-value"><%= application.client.first_name %> <%= application.client.middle_name || '' %> <%= application.client.last_name %></div></div>
+            <div class="detail-item"><div class="detail-label">Barangay</div><div class="detail-value"><%= application.client.barangay %></div></div>
+            <div class="detail-item"><div class="detail-label">Phone</div><div class="detail-value"><%= application.client.phone || '—' %></div></div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Status History -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Status History
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="timeline">
+          <% if (application.statusHistory && application.statusHistory.length > 0) { %>
+            <% application.statusHistory.forEach(h => { %>
+              <div class="timeline-item">
+                <div class="timeline-dot <%= h.new_status === 'Approved' || h.new_status === 'Released' ? 'success' : h.new_status === 'Rejected' ? 'danger' : '' %>"></div>
+                <div class="timeline-content">
+                  <div class="timeline-title">
+                    <% if (h.old_status) { %><span style="color:#6c757d"><%= h.old_status %></span> → <% } %>
+                    <strong><%= h.new_status %></strong>
+                  </div>
+                  <div class="timeline-meta">
+                    <%= moment(h.created_at).format('MMMM DD, YYYY HH:mm') %>
+                    <% if (h.changedBy) { %> &bull; by <%= h.changedBy.first_name %> <%= h.changedBy.last_name %><% } %>
+                  </div>
+                  <% if (h.remarks) { %>
+                    <div class="timeline-text"><%= h.remarks %></div>
+                  <% } %>
+                </div>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <div style="color:#adb5bd;font-size:13px">No status history available.</div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar: Actions -->
+  <div>
+    <% if (currentUser.role !== 'client' && application.status !== 'Cancelled' && application.status !== 'Released') { %>
+    <div class="card mb-16">
+      <div class="card-header">
+        <div class="card-title">Process Application</div>
+      </div>
+      <div class="card-body">
+        <% if (application.status === 'Pending') { %>
+          <button onclick="processApp('review')" class="btn btn-info btn-block mb-8">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Start Review
+          </button>
+        <% } %>
+        <% if (application.status === 'Under Review') { %>
+          <button onclick="processApp('schedule_interview')" class="btn btn-primary btn-block mb-8">Schedule Interview</button>
+          <button onclick="processApp('approve')" class="btn btn-success btn-block mb-8">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+            Approve
+          </button>
+          <button onclick="processApp('reject')" class="btn btn-danger btn-block mb-8">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Reject
+          </button>
+        <% } %>
+        <% if (application.status === 'For Interview') { %>
+          <button onclick="processApp('approve')" class="btn btn-success btn-block mb-8">Approve</button>
+          <button onclick="processApp('reject')" class="btn btn-danger btn-block mb-8">Reject</button>
+        <% } %>
+        <% if (application.status === 'Approved') { %>
+          <button onclick="processApp('release')" class="btn btn-success btn-block mb-8">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            Mark as Released
+          </button>
+        <% } %>
+        <% if (['Pending','Under Review','For Interview'].includes(application.status)) { %>
+          <button onclick="processApp('cancel')" class="btn btn-outline-secondary btn-block" style="margin-top:4px">Cancel Application</button>
+        <% } %>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Processing Info -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Processing Info</div>
+      </div>
+      <div class="card-body">
+        <div class="detail-item">
+          <div class="detail-label">Reviewed By</div>
+          <div class="detail-value"><%= application.reviewer ? application.reviewer.first_name + ' ' + application.reviewer.last_name : '—' %></div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Review Date</div>
+          <div class="detail-value"><%= application.review_date ? moment(application.review_date).format('MMM DD, YYYY') : '—' %></div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Decision By</div>
+          <div class="detail-value"><%= application.decider ? application.decider.first_name + ' ' + application.decider.last_name : '—' %></div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Decision Date</div>
+          <div class="detail-value"><%= application.decision_date ? moment(application.decision_date).format('MMM DD, YYYY') : '—' %></div>
+        </div>
+        <% if (application.release_date) { %>
+        <div class="detail-item">
+          <div class="detail-label">Release Date</div>
+          <div class="detail-value"><%= moment(application.release_date).format('MMM DD, YYYY') %></div>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Process Modal -->
+<div class="modal-overlay" id="processModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Process Application</div>
+      <button class="modal-close" onclick="closeModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="amountField" style="display:none" class="form-group">
+        <label class="form-label">Amount Approved (PHP)</label>
+        <input type="number" id="approvedAmount" class="form-control" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <div id="rejectField" style="display:none" class="form-group">
+        <label class="form-label">Rejection Reason <span class="required">*</span></label>
+        <textarea id="rejectionReason" class="form-control" rows="3" placeholder="Provide reason for rejection..."></textarea>
+      </div>
+      <div id="interviewField" style="display:none" class="form-group">
+        <label class="form-label">Interview Schedule</label>
+        <input type="datetime-local" id="interviewSchedule" class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Remarks / Notes</label>
+        <textarea id="processRemarks" class="form-control" rows="3" placeholder="Optional remarks..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="confirmBtn" onclick="confirmProcess()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentAction = '';
+
+function processApp(action) {
+  currentAction = action;
+  const titles = {
+    'review': 'Start Review',
+    'schedule_interview': 'Schedule Interview',
+    'approve': 'Approve Application',
+    'reject': 'Reject Application',
+    'release': 'Release Assistance',
+    'cancel': 'Cancel Application'
+  };
+  document.getElementById('modalTitle').textContent = titles[action] || 'Process';
+  document.getElementById('amountField').style.display = action === 'approve' ? 'block' : 'none';
+  document.getElementById('rejectField').style.display = action === 'reject' ? 'block' : 'none';
+  document.getElementById('interviewField').style.display = action === 'schedule_interview' ? 'block' : 'none';
+
+  const btn = document.getElementById('confirmBtn');
+  const colors = { 'approve': 'btn-success', 'reject': 'btn-danger', 'cancel': 'btn-secondary' };
+  btn.className = 'btn ' + (colors[action] || 'btn-primary');
+
+  document.getElementById('processModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('processModal').classList.remove('active');
+  currentAction = '';
+}
+
+async function confirmProcess() {
+  const body = {
+    action: currentAction,
+    remarks: document.getElementById('processRemarks').value,
+    amount_approved: document.getElementById('approvedAmount').value,
+    rejection_reason: document.getElementById('rejectionReason').value,
+    interview_schedule: document.getElementById('interviewSchedule').value
+  };
+
+  if (currentAction === 'reject' && !body.rejection_reason) {
+    alert('Please provide a rejection reason.');
+    return;
+  }
+
+  try {
+    const res = await fetch(`/applications/<%= application.id %>/process`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (data.success) {
+      closeModal();
+      window.location.reload();
+    } else {
+      alert(data.message || 'Failed to process application.');
+    }
+  } catch(e) {
+    alert('An error occurred. Please try again.');
+  }
+}
+
+document.getElementById('processModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>

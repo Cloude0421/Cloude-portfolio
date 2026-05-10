@@ -1,0 +1,181 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Service Management</h1>
+    <p class="page-subtitle">Manage available welfare services and programs</p>
+  </div>
+  <div class="page-actions">
+    <% if (currentUser.role === 'super_admin') { %>
+    <button onclick="openServiceModal()" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Service
+    </button>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Service Name</th>
+          <th>Category</th>
+          <th>Max Amount</th>
+          <th>Processing Days</th>
+          <th>Status</th>
+          <% if (currentUser.role === 'super_admin') { %><th>Actions</th><% } %>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (services && services.length > 0) { %>
+          <% services.forEach(svc => { %>
+            <tr>
+              <td><span style="font-family:monospace;font-size:12px;background:#f0f0f0;padding:2px 6px;border-radius:3px"><%= svc.code %></span></td>
+              <td>
+                <div style="font-weight:500;font-size:13px"><%= svc.name %></div>
+                <div style="font-size:11px;color:#6c757d"><%= svc.description ? svc.description.substring(0, 60) + (svc.description.length > 60 ? '...' : '') : '' %></div>
+              </td>
+              <td><span class="badge badge-info" style="font-size:11px"><%= svc.category %></span></td>
+              <td style="font-size:12px"><%= svc.max_amount ? 'PHP ' + parseFloat(svc.max_amount).toLocaleString('en-PH', {minimumFractionDigits:2}) : 'No limit' %></td>
+              <td style="font-size:12px"><%= svc.processing_days %> day(s)</td>
+              <td><span class="badge <%= svc.is_active ? 'badge-success' : 'badge-secondary' %>"><%= svc.is_active ? 'Active' : 'Inactive' %></span></td>
+              <% if (currentUser.role === 'super_admin') { %>
+              <td>
+                <button onclick="editService(<%= JSON.stringify(svc).replace(/"/g, '&quot;') %>)" class="btn btn-sm btn-outline-secondary btn-icon" title="Edit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+              </td>
+              <% } %>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="7"><div class="empty-state"><h3>No services found</h3></div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Service Modal -->
+<div class="modal-overlay" id="serviceModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="serviceModalTitle">Add Service</div>
+      <button class="modal-close" onclick="closeServiceModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="serviceForm" method="POST" action="/admin/services">
+      <input type="hidden" id="serviceId" name="_serviceId">
+      <div class="modal-body">
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label class="form-label">Service Code <span class="required">*</span></label>
+            <input type="text" name="code" id="svcCode" class="form-control" required placeholder="SVC-XXX">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category <span class="required">*</span></label>
+            <select name="category" id="svcCategory" class="form-control" required>
+              <% ['Financial Assistance','Medical Assistance','Educational Assistance','Livelihood','Legal Assistance','Counseling','Emergency Assistance','Other'].forEach(c => { %>
+                <option value="<%= c %>"><%= c %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Service Name <span class="required">*</span></label>
+          <input type="text" name="name" id="svcName" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" id="svcDesc" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Requirements</label>
+          <textarea name="requirements" id="svcReqs" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label class="form-label">Max Amount (PHP)</label>
+            <input type="number" name="max_amount" id="svcMax" class="form-control" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Processing Days</label>
+            <input type="number" name="processing_days" id="svcDays" class="form-control" min="1" value="7">
+          </div>
+        </div>
+        <div id="svcStatusField" style="display:none" class="form-check">
+          <input type="checkbox" name="is_active" id="svcActive" class="form-check-input" checked>
+          <label for="svcActive" class="form-check-label">Active</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" onclick="closeServiceModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Service</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let editingServiceId = null;
+
+function openServiceModal() {
+  editingServiceId = null;
+  document.getElementById('serviceModalTitle').textContent = 'Add Service';
+  document.getElementById('serviceForm').action = '/admin/services';
+  document.getElementById('svcCode').value = '';
+  document.getElementById('svcName').value = '';
+  document.getElementById('svcDesc').value = '';
+  document.getElementById('svcReqs').value = '';
+  document.getElementById('svcMax').value = '';
+  document.getElementById('svcDays').value = '7';
+  document.getElementById('svcStatusField').style.display = 'none';
+  document.getElementById('serviceModal').classList.add('active');
+}
+
+function editService(svc) {
+  editingServiceId = svc.id;
+  document.getElementById('serviceModalTitle').textContent = 'Edit Service';
+  document.getElementById('serviceForm').action = `/admin/services/${svc.id}`;
+  document.getElementById('svcCode').value = svc.code;
+  document.getElementById('svcName').value = svc.name;
+  document.getElementById('svcCategory').value = svc.category;
+  document.getElementById('svcDesc').value = svc.description || '';
+  document.getElementById('svcReqs').value = svc.requirements || '';
+  document.getElementById('svcMax').value = svc.max_amount || '';
+  document.getElementById('svcDays').value = svc.processing_days;
+  document.getElementById('svcActive').checked = svc.is_active;
+  document.getElementById('svcStatusField').style.display = 'block';
+  document.getElementById('serviceModal').classList.add('active');
+}
+
+function closeServiceModal() {
+  document.getElementById('serviceModal').classList.remove('active');
+}
+
+document.getElementById('serviceModal').addEventListener('click', function(e) {
+  if (e.target === this) closeServiceModal();
+});
+
+document.getElementById('serviceForm').addEventListener('submit', async function(e) {
+  if (editingServiceId) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const body = {};
+    formData.forEach((v, k) => body[k] = v);
+    body.is_active = document.getElementById('svcActive').checked;
+    try {
+      const res = await fetch(`/admin/services/${editingServiceId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (data.success) { closeServiceModal(); window.location.reload(); }
+      else alert(data.message || 'Failed to update service.');
+    } catch(err) { alert('An error occurred.'); }
+  }
+});
+</script>

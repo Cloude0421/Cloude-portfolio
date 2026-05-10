@@ -1,0 +1,231 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Reports & Analytics</h1>
+    <p class="page-subtitle">Generate and export system reports</p>
+  </div>
+  <div class="page-actions">
+    <a href="/reports/generate?report_type=applications" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export PDF
+    </a>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="stat-grid" id="summaryCards">
+  <div class="stat-card">
+    <div class="stat-icon blue">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+    </div>
+    <div class="stat-info">
+      <div class="stat-value" id="totalApps">—</div>
+      <div class="stat-label">Total Applications</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="stat-info">
+      <div class="stat-value" id="approvedApps">—</div>
+      <div class="stat-label">Approved</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <div class="stat-info">
+      <div class="stat-value" id="pendingApps">—</div>
+      <div class="stat-label">Pending</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+    </div>
+    <div class="stat-info">
+      <div class="stat-value" id="totalAmount">—</div>
+      <div class="stat-label">Total Approved Amount</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Monthly Applications (<span id="currentYear"></span>)</div>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="monthlyChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Applications by Service</div>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="serviceChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Applications by Status</div>
+    </div>
+    <div class="card-body">
+      <div class="chart-container" style="height:240px">
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Clients by Barangay (Top 10)</div>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="barangayChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PDF Export Form -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Generate PDF Report
+    </div>
+  </div>
+  <div class="card-body">
+    <form action="/reports/generate" method="GET" target="_blank">
+      <input type="hidden" name="report_type" value="applications">
+      <div class="form-row cols-4">
+        <div class="form-group">
+          <label class="form-label">Date From</label>
+          <input type="date" name="date_from" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date To</label>
+          <input type="date" name="date_to" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Service</label>
+          <select name="service_id" class="form-control">
+            <option value="">All Services</option>
+            <% services.forEach(s => { %>
+              <option value="<%= s.id %>"><%= s.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-control">
+            <option value="">All Status</option>
+            <% ['Pending','Under Review','Approved','Rejected','Released','Cancelled'].forEach(s => { %>
+              <option value="<%= s %>"><%= s %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Generate & Download PDF
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+const year = new Date().getFullYear();
+document.getElementById('currentYear').textContent = year;
+
+// Load summary
+fetch('/reports/data?type=summary')
+  .then(r => r.json())
+  .then(({ data }) => {
+    document.getElementById('totalApps').textContent = data.total || 0;
+    document.getElementById('approvedApps').textContent = data.approved || 0;
+    document.getElementById('pendingApps').textContent = data.pending || 0;
+    document.getElementById('totalAmount').textContent = 'PHP ' + (data.totalAmount || 0).toLocaleString('en-PH', {minimumFractionDigits:2});
+  });
+
+// Monthly chart
+fetch(`/reports/data?type=monthly_applications&year=${year}`)
+  .then(r => r.json())
+  .then(({ data }) => {
+    new Chart(document.getElementById('monthlyChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: data.monthly.map(d => d.month),
+        datasets: [{
+          label: 'Applications',
+          data: data.monthly.map(d => d.count),
+          backgroundColor: 'rgba(26,58,107,0.7)',
+          borderColor: '#1a3a6b',
+          borderWidth: 1,
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+      }
+    });
+  });
+
+// Status chart
+fetch('/reports/data?type=by_status')
+  .then(r => r.json())
+  .then(({ data }) => {
+    const colors = { 'Pending':'#ffc107','Under Review':'#17a2b8','For Interview':'#1a3a6b','Approved':'#28a745','Rejected':'#dc3545','Released':'#20c997','Cancelled':'#6c757d' };
+    new Chart(document.getElementById('statusChart').getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: data.byStatus.map(d => d.status),
+        datasets: [{ data: data.byStatus.map(d => parseInt(d.count)), backgroundColor: data.byStatus.map(d => colors[d.status] || '#adb5bd'), borderWidth: 2, borderColor: '#fff' }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 8, boxWidth: 12 } } }, cutout: '60%' }
+    });
+  });
+
+// Service chart
+fetch('/reports/data?type=by_service')
+  .then(r => r.json())
+  .then(({ data }) => {
+    const top5 = data.byService.slice(0, 5);
+    new Chart(document.getElementById('serviceChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: top5.map(d => d.service ? d.service.name.substring(0, 20) + (d.service.name.length > 20 ? '...' : '') : 'N/A'),
+        datasets: [{ label: 'Applications', data: top5.map(d => parseInt(d.count)), backgroundColor: ['#1a3a6b','#2a5298','#3d6bc4','#5a85d6','#7fa0e0'], borderRadius: 4 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { ticks: { font: { size: 10 } } } } }
+    });
+  });
+
+// Barangay chart
+fetch('/reports/data?type=by_barangay')
+  .then(r => r.json())
+  .then(({ data }) => {
+    const top10 = data.byBarangay.slice(0, 10);
+    new Chart(document.getElementById('barangayChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: top10.map(d => d.barangay),
+        datasets: [{ label: 'Clients', data: top10.map(d => parseInt(d.count)), backgroundColor: 'rgba(40,167,69,0.7)', borderColor: '#28a745', borderWidth: 1, borderRadius: 4 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { ticks: { font: { size: 10 } } } }, indexAxis: 'y' }
+    });
+  });
+</script>

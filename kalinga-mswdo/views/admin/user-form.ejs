@@ -1,0 +1,111 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><%= isEdit ? 'Edit User' : 'Create New User' %></h1>
+    <p class="page-subtitle"><%= isEdit ? 'Update user account information' : 'Add a new system user' %></p>
+  </div>
+  <div class="page-actions">
+    <a href="/admin/users" class="btn btn-outline-secondary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back to Users
+    </a>
+  </div>
+</div>
+
+<div style="max-width:700px">
+  <form action="<%= isEdit ? '/admin/users/' + user.id : '/admin/users' %>" method="POST">
+    <div class="card mb-16">
+      <div class="card-header">
+        <div class="card-title">Account Information</div>
+      </div>
+      <div class="card-body">
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label class="form-label">Role <span class="required">*</span></label>
+            <select name="role_id" class="form-control" required>
+              <% roles.forEach(r => { %>
+                <option value="<%= r.id %>" <%= user && user.role_id == r.id ? 'selected' : '' %>><%= r.display_name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Employee ID</label>
+            <input type="text" name="employee_id" class="form-control" value="<%= user ? (user.employee_id || '') : '' %>">
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label class="form-label">Username <span class="required">*</span></label>
+            <input type="text" name="username" class="form-control" value="<%= user ? user.username : '' %>" <%= isEdit ? 'readonly' : 'required' %>>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email <span class="required">*</span></label>
+            <input type="email" name="email" class="form-control" value="<%= user ? user.email : '' %>" <%= isEdit ? 'readonly' : 'required' %>>
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label class="form-label"><%= isEdit ? 'New Password (leave blank to keep)' : 'Password' %> <% if (!isEdit) { %><span class="required">*</span><% } %></label>
+            <input type="password" name="<%= isEdit ? 'new_password' : 'password' %>" class="form-control" <%= !isEdit ? 'required' : '' %> placeholder="Min. 8 characters">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+              <input type="checkbox" name="is_active" id="isActive" class="form-check-input" <%= !user || user.is_active ? 'checked' : '' %>>
+              <label for="isActive" class="form-check-label">Active Account</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-16">
+      <div class="card-header">
+        <div class="card-title">Personal Information</div>
+      </div>
+      <div class="card-body">
+        <div class="form-row cols-3">
+          <div class="form-group">
+            <label class="form-label">First Name <span class="required">*</span></label>
+            <input type="text" name="first_name" class="form-control" value="<%= user ? user.first_name : '' %>" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Middle Name</label>
+            <input type="text" name="middle_name" class="form-control" value="<%= user ? (user.middle_name || '') : '' %>">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name <span class="required">*</span></label>
+            <input type="text" name="last_name" class="form-control" value="<%= user ? user.last_name : '' %>" required>
+          </div>
+        </div>
+        <div class="form-row cols-3">
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input type="tel" name="phone" class="form-control" value="<%= user ? (user.phone || '') : '' %>">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Position</label>
+            <input type="text" name="position" class="form-control" value="<%= user ? (user.position || '') : '' %>">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department</label>
+            <input type="text" name="department" class="form-control" value="<%= user ? (user.department || '') : '' %>">
+          </div>
+        </div>
+        <% if (!isEdit) { %>
+        <div class="form-check">
+          <input type="checkbox" name="must_change_password" id="mustChange" class="form-check-input" checked>
+          <label for="mustChange" class="form-check-label">Require password change on first login</label>
+        </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <a href="/admin/users" class="btn btn-outline-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <%= isEdit ? 'Update User' : 'Create User' %>
+      </button>
+    </div>
+  </form>
+</div>

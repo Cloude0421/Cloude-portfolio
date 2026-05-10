@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KALINGA-MSWDO - Municipal Social Welfare and Development Office, LGU Vinzons, Camarines Norte">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> | <%= systemName %></title>
+  <link rel="stylesheet" href="/css/main.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1a3a6b" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-name"><%= systemName %></div>
+        <div class="sidebar-brand-sub">LGU Vinzons, Cam. Norte</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+
+      <div class="nav-item">
+        <a href="/dashboard" class="nav-link <%= currentPath === '/dashboard' ? 'active' : '' %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          Dashboard
+        </a>
+      </div>
+
+      <% if (currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'mswdo_staff')) { %>
+      <div class="nav-section-title">Client Services</div>
+
+      <div class="nav-item">
+        <a href="/clients" class="nav-link <%= currentPath.startsWith('/clients') ? 'active' : '' %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+          </svg>
+          Client Management
+        </a>
+      </div>
+      <% } %>
+
+      <div class="nav-item">
+        <a href="/applications" class="nav-link <%= currentPath.startsWith('/applications') ? 'active' : '' %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+          Applications
+        </a>
+      </div>
+
+      <% if (currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'mswdo_staff')) { %>
+      <div class="nav-section-title">Administration</div>
+
+      <div class="nav-item">
+        <a href="/reports" class="nav-link <%= currentPath.startsWith('/reports') ? 'active' : '' %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          Reports & Analytics
+        </a>
+      </div>
+
+      <div class="nav-item">
+        <a href="/admin/services" class="nav-link <%= currentPath.startsWith('/admin/services') ? 'active' : '' %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M20 12h2M2 12h2M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41"/>
+          </svg>
+          Services
+        </a>
+      </div>
+      <% } %>
+
+      <% if (currentUser && currentUser.role === 'super_admin') { %>
+      <div class="nav-item">
+        <a href="/admin/users" class="nav-link <%= currentPath.startsWith('/admin/users') ? 'active' : '' %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          User Management
+        </a>
+      </div>
+
+      <div class="nav-item">
+        <a href="/audit-logs" class="nav-link <%= currentPath.startsWith('/audit-logs') ? 'active' : '' %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          Audit Logs
+        </a>
+      </div>
+      <% } %>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user" onclick="toggleDropdown('userDropdown')">
+        <div class="sidebar-user-avatar">
+          <%= currentUser ? currentUser.first_name.charAt(0) + currentUser.last_name.charAt(0) : 'U' %>
+        </div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name"><%= currentUser ? currentUser.full_name : 'User' %></div>
+          <div class="sidebar-user-role"><%= currentUser ? currentUser.role_display : '' %></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content" id="mainContent">
+
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <button class="header-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+
+      <div class="header-breadcrumb">
+        <span>MSWDO</span>
+        <span class="separator">/</span>
+        <span class="current"><%= title %></span>
+      </div>
+
+      <div class="header-actions">
+        <!-- Notifications -->
+        <div class="dropdown" style="position:relative">
+          <button class="header-btn" onclick="toggleNotifications()" aria-label="Notifications" id="notifBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
+            </svg>
+            <span class="notification-badge" id="notifCount" style="display:none">0</span>
+          </button>
+          <div class="notification-panel" id="notificationPanel">
+            <div class="notification-header">
+              <span class="notification-title">Notifications</span>
+              <button class="btn btn-sm btn-outline-secondary" onclick="markAllRead()">Mark all read</button>
+            </div>
+            <div id="notificationList">
+              <div style="padding:20px;text-align:center;color:#adb5bd;font-size:13px">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Menu -->
+        <div class="dropdown" style="position:relative">
+          <div class="header-user" onclick="toggleDropdown('headerUserMenu')">
+            <div class="header-user-avatar">
+              <%= currentUser ? currentUser.first_name.charAt(0) + currentUser.last_name.charAt(0) : 'U' %>
+            </div>
+            <div>
+              <div class="header-user-name"><%= currentUser ? currentUser.full_name : 'User' %></div>
+              <div class="header-user-role"><%= currentUser ? currentUser.role_display : '' %></div>
+            </div>
+          </div>
+          <div class="dropdown-menu" id="headerUserMenu">
+            <div style="padding:12px 14px;border-bottom:1px solid #e9ecef">
+              <div style="font-size:13px;font-weight:600;color:#343a40"><%= currentUser ? currentUser.full_name : '' %></div>
+              <div style="font-size:11px;color:#6c757d"><%= currentUser ? currentUser.email : '' %></div>
+            </div>
+            <a href="/auth/change-password" class="dropdown-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0110 0v4"/>
+              </svg>
+              Change Password
+            </a>
+            <div class="dropdown-divider"></div>
+            <form action="/auth/logout" method="POST" style="margin:0">
+              <button type="submit" class="dropdown-item danger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+                  <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
+                </svg>
+                Sign Out
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <main class="page-content">
+      <!-- Flash Messages -->
+      <% if (flashError && flashError.length > 0) { %>
+        <% flashError.forEach(msg => { %>
+          <div class="alert alert-danger" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span><%= msg %></span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        <% }) %>
+      <% } %>
+      <% if (flashSuccess && flashSuccess.length > 0) { %>
+        <% flashSuccess.forEach(msg => { %>
+          <div class="alert alert-success" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><%= msg %></span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        <% }) %>
+      <% } %>
+      <% if (flashInfo && flashInfo.length > 0) { %>
+        <% flashInfo.forEach(msg => { %>
+          <div class="alert alert-info" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span><%= msg %></span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        <% }) %>
+      <% } %>
+
+      <%- body %>
+    </main>
+
+    <!-- FOOTER -->
+    <footer style="padding:12px 24px;border-top:1px solid #e9ecef;background:white;font-size:11px;color:#adb5bd;display:flex;justify-content:space-between;align-items:center">
+      <span>&copy; <%= new Date().getFullYear() %> <%= systemName %> &mdash; <%= officeName %></span>
+      <span><%= lguName %> &bull; All rights reserved</span>
+    </footer>
+  </div>
+</div>
+
+<!-- Sidebar Overlay (mobile) -->
+<div id="sidebarOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999" onclick="toggleSidebar()"></div>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

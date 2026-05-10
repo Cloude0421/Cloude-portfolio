@@ -1,0 +1,141 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Applications</h1>
+    <p class="page-subtitle">Manage and process assistance applications</p>
+  </div>
+  <div class="page-actions">
+    <a href="/applications/new" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Application
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="filter-bar">
+    <form method="GET" action="/applications" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;width:100%">
+      <div class="search-bar" style="flex:1;min-width:200px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" name="search" placeholder="Search by reference no. or applicant name..." value="<%= filters.search %>">
+      </div>
+      <select name="status" class="form-control" style="width:140px">
+        <option value="">All Status</option>
+        <% ['Pending','Under Review','For Interview','Approved','Rejected','Released','Cancelled'].forEach(s => { %>
+          <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+      <select name="service_id" class="form-control" style="width:180px">
+        <option value="">All Services</option>
+        <% services.forEach(s => { %>
+          <option value="<%= s.id %>" <%= filters.service_id == s.id ? 'selected' : '' %>><%= s.name %></option>
+        <% }) %>
+      </select>
+      <select name="priority" class="form-control" style="width:120px">
+        <option value="">All Priority</option>
+        <option value="Normal" <%= filters.priority === 'Normal' ? 'selected' : '' %>>Normal</option>
+        <option value="Urgent" <%= filters.priority === 'Urgent' ? 'selected' : '' %>>Urgent</option>
+        <option value="Emergency" <%= filters.priority === 'Emergency' ? 'selected' : '' %>>Emergency</option>
+      </select>
+      <input type="date" name="date_from" class="form-control" style="width:140px" value="<%= filters.date_from %>" placeholder="From">
+      <input type="date" name="date_to" class="form-control" style="width:140px" value="<%= filters.date_to %>" placeholder="To">
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="/applications" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </form>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Reference No.</th>
+          <th>Applicant</th>
+          <th>Service</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Amount</th>
+          <th>Date Submitted</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (applications && applications.length > 0) { %>
+          <% applications.forEach(app => { %>
+            <tr>
+              <td>
+                <a href="/applications/<%= app.id %>" style="font-weight:600;color:#1a3a6b;font-size:12px"><%= app.reference_no %></a>
+                <% if (app.is_online_application) { %>
+                  <span class="badge badge-info" style="font-size:9px;margin-left:4px">Online</span>
+                <% } %>
+              </td>
+              <td>
+                <div style="font-weight:500;font-size:13px"><%= app.applicant_name %></div>
+                <div style="font-size:11px;color:#6c757d"><%= app.client ? app.client.client_id + ' &bull; ' + app.client.barangay : '' %></div>
+              </td>
+              <td>
+                <div style="font-size:12px;font-weight:500"><%= app.service ? app.service.name : 'N/A' %></div>
+                <div style="font-size:11px;color:#6c757d"><%= app.service ? app.service.category : '' %></div>
+              </td>
+              <td>
+                <% const pc = {'Normal':'priority-normal','Urgent':'priority-urgent','Emergency':'priority-emergency'}; %>
+                <span class="<%= pc[app.priority] || '' %>" style="font-size:12px">
+                  <% if (app.priority === 'Emergency') { %>🔴<% } else if (app.priority === 'Urgent') { %>🟡<% } else { %>⚪<% } %>
+                  <%= app.priority %>
+                </span>
+              </td>
+              <td>
+                <% const sc = {'Pending':'badge-warning','Under Review':'badge-info','For Interview':'badge-primary','Approved':'badge-success','Rejected':'badge-danger','Released':'badge-success','Cancelled':'badge-secondary'}; %>
+                <span class="badge <%= sc[app.status] || 'badge-secondary' %>"><%= app.status %></span>
+              </td>
+              <td style="font-size:12px">
+                <% if (app.amount_approved) { %>
+                  <span style="color:#28a745;font-weight:600">PHP <%= parseFloat(app.amount_approved).toLocaleString('en-PH', {minimumFractionDigits:2}) %></span>
+                <% } else if (app.amount_requested) { %>
+                  <span style="color:#6c757d">PHP <%= parseFloat(app.amount_requested).toLocaleString('en-PH', {minimumFractionDigits:2}) %></span>
+                <% } else { %>—<% } %>
+              </td>
+              <td style="font-size:12px;color:#6c757d"><%= moment(app.submission_date).format('MMM DD, YYYY') %></td>
+              <td>
+                <a href="/applications/<%= app.id %>" class="btn btn-sm btn-outline-primary btn-icon" title="View Details">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </a>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+                <h3>No applications found</h3>
+                <p>Try adjusting your filters or create a new application.</p>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <div class="card-footer">
+      <div class="pagination-info">
+        Showing <%= ((pagination.currentPage - 1) * pagination.perPage) + 1 %> to
+        <%= Math.min(pagination.currentPage * pagination.perPage, pagination.total) %> of
+        <%= pagination.total %> applications
+      </div>
+      <ul class="pagination">
+        <li class="page-item <%= pagination.currentPage === 1 ? 'disabled' : '' %>">
+          <a class="page-link" href="?page=<%= pagination.currentPage - 1 %>&search=<%= filters.search %>&status=<%= filters.status %>">&laquo;</a>
+        </li>
+        <% for (let i = Math.max(1, pagination.currentPage - 2); i <= Math.min(pagination.totalPages, pagination.currentPage + 2); i++) { %>
+          <li class="page-item <%= i === pagination.currentPage ? 'active' : '' %>">
+            <a class="page-link" href="?page=<%= i %>&search=<%= filters.search %>&status=<%= filters.status %>"><%= i %></a>
+          </li>
+        <% } %>
+        <li class="page-item <%= pagination.currentPage === pagination.totalPages ? 'disabled' : '' %>">
+          <a class="page-link" href="?page=<%= pagination.currentPage + 1 %>&search=<%= filters.search %>&status=<%= filters.status %>">&raquo;</a>
+        </li>
+      </ul>
+    </div>
+  <% } %>
+</div>

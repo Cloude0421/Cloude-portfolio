@@ -1,0 +1,213 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">New Application</h1>
+    <p class="page-subtitle">Submit a new assistance application</p>
+  </div>
+  <div class="page-actions">
+    <a href="/applications" class="btn btn-outline-secondary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back
+    </a>
+  </div>
+</div>
+
+<form action="/applications" method="POST" id="appForm">
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+    <div>
+      <!-- Client Selection -->
+      <div class="card mb-16">
+        <div class="card-header">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 10-16 0"/></svg>
+            Client Information
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Search Client <span class="required">*</span></label>
+            <div class="search-bar" style="margin-bottom:8px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="clientSearch" placeholder="Search by name or client ID..." autocomplete="off">
+            </div>
+            <div id="clientResults" style="display:none;border:1px solid #dee2e6;border-radius:6px;max-height:200px;overflow-y:auto;background:white;box-shadow:0 4px 12px rgba(0,0,0,0.1)"></div>
+            <input type="hidden" name="client_id" id="clientId" value="<%= client ? client.id : '' %>" required>
+          </div>
+
+          <div id="selectedClient" style="<%= client ? '' : 'display:none' %>">
+            <div style="background:#f0f4ff;border:1px solid #c5d3f0;border-radius:6px;padding:12px;display:flex;align-items:center;gap:12px">
+              <div style="width:40px;height:40px;border-radius:50%;background:#1a3a6b;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:14px" id="clientAvatar">
+                <%= client ? client.first_name.charAt(0) + client.last_name.charAt(0) : '' %>
+              </div>
+              <div>
+                <div style="font-weight:600;font-size:13px" id="clientName"><%= client ? client.first_name + ' ' + client.last_name : '' %></div>
+                <div style="font-size:11px;color:#6c757d" id="clientInfo"><%= client ? client.client_id + ' &bull; ' + client.barangay : '' %></div>
+              </div>
+              <button type="button" onclick="clearClient()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#6c757d;font-size:18px">&times;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Application Details -->
+      <div class="card mb-16">
+        <div class="card-header">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+            Application Details
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Service Type <span class="required">*</span></label>
+            <select name="service_id" id="serviceSelect" class="form-control" required onchange="updateServiceInfo()">
+              <option value="">Select a service...</option>
+              <% services.forEach(s => { %>
+                <option value="<%= s.id %>"
+                  data-max="<%= s.max_amount || '' %>"
+                  data-days="<%= s.processing_days %>"
+                  data-requirements="<%= s.requirements || '' %>"
+                  data-description="<%= s.description || '' %>">
+                  <%= s.name %> (<%= s.category %>)
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div id="serviceInfo" style="display:none;background:#f8f9fa;border-radius:6px;padding:12px;margin-bottom:16px;font-size:12px">
+            <div style="font-weight:600;margin-bottom:6px;color:#1a3a6b">Service Information</div>
+            <div id="serviceDesc" style="color:#495057;margin-bottom:6px"></div>
+            <div id="serviceReqs" style="color:#6c757d"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Purpose / Reason for Application <span class="required">*</span></label>
+            <textarea name="purpose" class="form-control" rows="4" required placeholder="Describe the reason for this application..."></textarea>
+          </div>
+
+          <div class="form-row cols-2">
+            <div class="form-group">
+              <label class="form-label">Amount Requested (PHP)</label>
+              <input type="number" name="amount_requested" id="amountRequested" class="form-control" step="0.01" min="0" placeholder="0.00">
+              <div class="form-text" id="maxAmountNote"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Priority Level</label>
+              <select name="priority" class="form-control">
+                <option value="Normal">Normal</option>
+                <option value="Urgent">Urgent</option>
+                <option value="Emergency">Emergency</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+      <div class="card mb-16">
+        <div class="card-header">
+          <div class="card-title">Submission Guide</div>
+        </div>
+        <div class="card-body">
+          <div style="font-size:12px;color:#6c757d;line-height:1.8">
+            <div style="margin-bottom:8px"><strong style="color:#1a3a6b">1.</strong> Search and select the client</div>
+            <div style="margin-bottom:8px"><strong style="color:#1a3a6b">2.</strong> Choose the appropriate service type</div>
+            <div style="margin-bottom:8px"><strong style="color:#1a3a6b">3.</strong> Provide a clear purpose/reason</div>
+            <div style="margin-bottom:8px"><strong style="color:#1a3a6b">4.</strong> Enter the requested amount if applicable</div>
+            <div><strong style="color:#1a3a6b">5.</strong> Submit the application for processing</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <button type="submit" class="btn btn-primary btn-block">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            Submit Application
+          </button>
+          <a href="/applications" class="btn btn-outline-secondary btn-block" style="margin-top:8px">Cancel</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+let searchTimeout;
+
+document.getElementById('clientSearch').addEventListener('input', function() {
+  clearTimeout(searchTimeout);
+  const q = this.value.trim();
+  if (q.length < 2) {
+    document.getElementById('clientResults').style.display = 'none';
+    return;
+  }
+  searchTimeout = setTimeout(() => searchClients(q), 300);
+});
+
+async function searchClients(q) {
+  try {
+    const res = await fetch(`/clients/search?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    const results = document.getElementById('clientResults');
+    if (data.length === 0) {
+      results.innerHTML = '<div style="padding:12px;text-align:center;color:#adb5bd;font-size:12px">No clients found</div>';
+    } else {
+      results.innerHTML = data.map(c => `
+        <div onclick="selectClient(${c.id}, '${c.name}', '${c.client_id}', '${c.barangay}')"
+          style="padding:10px 14px;cursor:pointer;border-bottom:1px solid #f0f0f0;transition:background 0.15s"
+          onmouseover="this.style.background='#f8f9ff'" onmouseout="this.style.background='white'">
+          <div style="font-weight:500;font-size:13px">${c.name}</div>
+          <div style="font-size:11px;color:#6c757d">${c.client_id} &bull; ${c.barangay}</div>
+        </div>
+      `).join('');
+    }
+    results.style.display = 'block';
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+function selectClient(id, name, clientId, barangay) {
+  document.getElementById('clientId').value = id;
+  document.getElementById('clientName').textContent = name;
+  document.getElementById('clientInfo').textContent = clientId + ' • ' + barangay;
+  document.getElementById('clientAvatar').textContent = name.charAt(0) + (name.split(' ')[1] ? name.split(' ')[1].charAt(0) : '');
+  document.getElementById('selectedClient').style.display = 'block';
+  document.getElementById('clientResults').style.display = 'none';
+  document.getElementById('clientSearch').value = '';
+}
+
+function clearClient() {
+  document.getElementById('clientId').value = '';
+  document.getElementById('selectedClient').style.display = 'none';
+}
+
+function updateServiceInfo() {
+  const sel = document.getElementById('serviceSelect');
+  const opt = sel.options[sel.selectedIndex];
+  const info = document.getElementById('serviceInfo');
+  if (!opt.value) { info.style.display = 'none'; return; }
+
+  const maxAmt = opt.dataset.max;
+  const desc = opt.dataset.description;
+  const reqs = opt.dataset.requirements;
+
+  document.getElementById('serviceDesc').textContent = desc || '';
+  document.getElementById('serviceReqs').innerHTML = reqs ? '<strong>Requirements:</strong> ' + reqs : '';
+  if (maxAmt) {
+    document.getElementById('maxAmountNote').textContent = `Maximum amount: PHP ${parseFloat(maxAmt).toLocaleString('en-PH', {minimumFractionDigits:2})}`;
+    document.getElementById('amountRequested').max = maxAmt;
+  } else {
+    document.getElementById('maxAmountNote').textContent = '';
+  }
+  info.style.display = 'block';
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('#clientSearch') && !e.target.closest('#clientResults')) {
+    document.getElementById('clientResults').style.display = 'none';
+  }
+});
+</script>

@@ -1,0 +1,145 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">User Management</h1>
+    <p class="page-subtitle">Manage system users and access levels</p>
+  </div>
+  <div class="page-actions">
+    <a href="/admin/users/new" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add User
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="filter-bar">
+    <form method="GET" action="/admin/users" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;width:100%">
+      <div class="search-bar" style="flex:1;min-width:200px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" name="search" placeholder="Search by name, username, email..." value="<%= filters.search %>">
+      </div>
+      <select name="role_id" class="form-control" style="width:160px">
+        <option value="">All Roles</option>
+        <% roles.forEach(r => { %>
+          <option value="<%= r.id %>" <%= filters.role_id == r.id ? 'selected' : '' %>><%= r.display_name %></option>
+        <% }) %>
+      </select>
+      <select name="is_active" class="form-control" style="width:120px">
+        <option value="">All Status</option>
+        <option value="1" <%= filters.is_active === '1' ? 'selected' : '' %>>Active</option>
+        <option value="0" <%= filters.is_active === '0' ? 'selected' : '' %>>Inactive</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="/admin/users" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </form>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Employee ID</th>
+          <th>Name</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Position</th>
+          <th>Last Login</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (users && users.length > 0) { %>
+          <% users.forEach(user => { %>
+            <tr>
+              <td style="font-size:12px;font-family:monospace"><%= user.employee_id || '—' %></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:32px;height:32px;border-radius:50%;background:#1a3a6b;display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:700;flex-shrink:0">
+                    <%= user.first_name.charAt(0) %><%= user.last_name.charAt(0) %>
+                  </div>
+                  <div>
+                    <div style="font-weight:500;font-size:13px"><%= user.last_name %>, <%= user.first_name %></div>
+                    <div style="font-size:11px;color:#6c757d"><%= user.email %></div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-size:12px;font-family:monospace"><%= user.username %></td>
+              <td>
+                <% const rc = {'super_admin':'badge-danger','mswdo_staff':'badge-primary','client':'badge-secondary'}; %>
+                <span class="badge <%= rc[user.role ? user.role.name : ''] || 'badge-secondary' %>">
+                  <%= user.role ? user.role.display_name : 'N/A' %>
+                </span>
+              </td>
+              <td style="font-size:12px"><%= user.position || '—' %></td>
+              <td style="font-size:11px;color:#6c757d">
+                <%= user.last_login_at ? moment(user.last_login_at).fromNow() : 'Never' %>
+              </td>
+              <td>
+                <span class="badge <%= user.is_active ? 'badge-success' : 'badge-secondary' %>">
+                  <%= user.is_active ? 'Active' : 'Inactive' %>
+                </span>
+              </td>
+              <td>
+                <div style="display:flex;gap:4px">
+                  <a href="/admin/users/<%= user.id %>/edit" class="btn btn-sm btn-outline-secondary btn-icon" title="Edit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </a>
+                  <% if (user.id !== currentUser.id) { %>
+                  <button onclick="toggleStatus(<%= user.id %>, this)" class="btn btn-sm <%= user.is_active ? 'btn-outline-danger' : 'btn-outline-success' %> btn-icon" title="<%= user.is_active ? 'Deactivate' : 'Activate' %>">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+                      <% if (user.is_active) { %>
+                        <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+                      <% } else { %>
+                        <polyline points="20 6 9 17 4 12"/>
+                      <% } %>
+                    </svg>
+                  </button>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <h3>No users found</h3>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <div class="card-footer">
+      <ul class="pagination">
+        <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+          <li class="page-item <%= i === pagination.currentPage ? 'active' : '' %>">
+            <a class="page-link" href="?page=<%= i %>&search=<%= filters.search %>"><%= i %></a>
+          </li>
+        <% } %>
+      </ul>
+    </div>
+  <% } %>
+</div>
+
+<script>
+async function toggleStatus(userId, btn) {
+  if (!confirm('Are you sure you want to change this user\'s status?')) return;
+  try {
+    const res = await fetch(`/admin/users/${userId}/toggle-status`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      window.location.reload();
+    } else {
+      alert(data.message || 'Failed to update status.');
+    }
+  } catch(e) {
+    alert('An error occurred.');
+  }
+}
+</script>
