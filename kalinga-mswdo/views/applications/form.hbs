@@ -1,0 +1,146 @@
+<div class="container-fluid px-4 py-4">
+  <div class="page-header rounded mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/applications">Applications</a></li>
+        <li class="breadcrumb-item active">New Application</li>
+      </ol>
+    </nav>
+    <h1><i class="bi bi-file-earmark-plus me-2"></i>New Application</h1>
+  </div>
+
+  {{#if messages.error.length}}
+  <div class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{#each messages.error}}{{this}}{{/each}}
+  </div>
+  {{/if}}
+
+  <form action="/applications" method="POST" id="appForm">
+    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="card mb-3">
+          <div class="card-header"><i class="bi bi-file-earmark me-2"></i>Application Details</div>
+          <div class="card-body">
+            <div class="row g-3">
+              {{#if (neq currentUser.role 'client')}}
+              <div class="col-md-6">
+                <label class="form-label">Client <span class="text-danger">*</span></label>
+                <select class="form-select" name="client_id" required>
+                  <option value="">Select Client</option>
+                  {{#each clients}}
+                  <option value="{{this.id}}">{{this.last_name}}, {{this.first_name}} ({{this.client_id}})</option>
+                  {{/each}}
+                </select>
+              </div>
+              {{/if}}
+
+              <div class="col-md-6">
+                <label class="form-label">Service Type <span class="text-danger">*</span></label>
+                <select class="form-select" name="service_id" id="serviceSelect" required>
+                  <option value="">Select Service</option>
+                  {{#each services}}
+                  <option value="{{this.id}}" data-max="{{this.max_amount}}" data-desc="{{this.description}}" data-req="{{this.requirements}}">
+                    {{this.name}}
+                  </option>
+                  {{/each}}
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Priority</label>
+                <select class="form-select" name="priority">
+                  <option value="normal">Normal</option>
+                  <option value="urgent">Urgent</option>
+                  <option value="emergency">Emergency</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Amount Requested (₱)</label>
+                <input type="number" class="form-control" name="amount_requested" min="0" step="0.01" id="amountInput">
+                <div class="form-text" id="maxAmountNote"></div>
+              </div>
+
+              {{#if (neq currentUser.role 'client')}}
+              <div class="col-md-6">
+                <label class="form-label">Submitted Via</label>
+                <select class="form-select" name="submitted_via">
+                  <option value="walk_in">Walk-in</option>
+                  <option value="online">Online</option>
+                  <option value="referral">Referral</option>
+                </select>
+              </div>
+              {{/if}}
+
+              <div class="col-12">
+                <label class="form-label">Purpose / Reason for Application <span class="text-danger">*</span></label>
+                <textarea class="form-control" name="purpose" rows="4" required minlength="10" maxlength="1000"
+                          placeholder="Describe the reason for your application in detail..."></textarea>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Additional Remarks</label>
+                <textarea class="form-control" name="applicant_remarks" rows="2"
+                          placeholder="Any additional information..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <!-- Service Info -->
+        <div class="card mb-3" id="serviceInfo" style="display:none;">
+          <div class="card-header"><i class="bi bi-info-circle me-2"></i>Service Information</div>
+          <div class="card-body">
+            <p class="small" id="serviceDesc"></p>
+            <div id="serviceReqs"></div>
+          </div>
+        </div>
+
+        <!-- Requirements -->
+        <div class="card mb-3">
+          <div class="card-header"><i class="bi bi-list-check me-2"></i>General Requirements</div>
+          <div class="card-body">
+            <ul class="small mb-0">
+              <li>Valid Government-issued ID</li>
+              <li>Barangay Certificate of Indigency</li>
+              <li>Proof of Residency</li>
+              <li>Supporting documents (as required)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-gov-primary">
+            <i class="bi bi-send me-2"></i>Submit Application
+          </button>
+          <a href="/applications" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  document.getElementById('serviceSelect').addEventListener('change', function() {
+    const opt = this.options[this.selectedIndex];
+    const maxAmount = opt.dataset.max;
+    const desc = opt.dataset.desc;
+    const serviceInfo = document.getElementById('serviceInfo');
+
+    if (this.value) {
+      serviceInfo.style.display = 'block';
+      document.getElementById('serviceDesc').textContent = desc || '';
+      if (maxAmount) {
+        document.getElementById('maxAmountNote').textContent = `Maximum amount: ₱${parseFloat(maxAmount).toLocaleString('en-PH')}`;
+        document.getElementById('amountInput').max = maxAmount;
+      }
+    } else {
+      serviceInfo.style.display = 'none';
+    }
+  });
+</script>

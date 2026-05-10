@@ -1,0 +1,284 @@
+<div class="container-fluid px-4 py-4">
+  <div class="page-header rounded mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/clients">Clients</a></li>
+        <li class="breadcrumb-item active">{{#if isEdit}}Edit Client{{else}}Register New Client{{/if}}</li>
+      </ol>
+    </nav>
+    <h1>
+      <i class="bi bi-person-{{#if isEdit}}gear{{else}}plus-fill{{/if}} me-2"></i>
+      {{#if isEdit}}Edit Client Record{{else}}Register New Client{{/if}}
+    </h1>
+  </div>
+
+  {{#if messages.error.length}}
+  <div class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{#each messages.error}}{{this}}{{/each}}
+  </div>
+  {{/if}}
+
+  <form action="{{#if isEdit}}/clients/{{client.id}}/edit{{else}}/clients{{/if}}" method="POST" id="clientForm">
+    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+    <div class="row g-3">
+      <!-- Personal Information -->
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header"><i class="bi bi-person me-2"></i>Personal Information</div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label">First Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="first_name" value="{{client.first_name}}" required maxlength="100">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Middle Name</label>
+                <input type="text" class="form-control" name="middle_name" value="{{client.middle_name}}" maxlength="100">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="last_name" value="{{client.last_name}}" required maxlength="100">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Suffix</label>
+                <select class="form-select" name="suffix">
+                  <option value="">None</option>
+                  <option value="Jr." {{#if (eq client.suffix 'Jr.')}}selected{{/if}}>Jr.</option>
+                  <option value="Sr." {{#if (eq client.suffix 'Sr.')}}selected{{/if}}>Sr.</option>
+                  <option value="II" {{#if (eq client.suffix 'II')}}selected{{/if}}>II</option>
+                  <option value="III" {{#if (eq client.suffix 'III')}}selected{{/if}}>III</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Date of Birth <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" name="date_of_birth" value="{{formatDateInput client.date_of_birth}}" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Place of Birth</label>
+                <input type="text" class="form-control" name="place_of_birth" value="{{client.place_of_birth}}">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Gender <span class="text-danger">*</span></label>
+                <select class="form-select" name="gender" required>
+                  <option value="">Select Gender</option>
+                  <option value="male" {{#if (eq client.gender 'male')}}selected{{/if}}>Male</option>
+                  <option value="female" {{#if (eq client.gender 'female')}}selected{{/if}}>Female</option>
+                  <option value="other" {{#if (eq client.gender 'other')}}selected{{/if}}>Other</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Civil Status <span class="text-danger">*</span></label>
+                <select class="form-select" name="civil_status" required>
+                  <option value="">Select Status</option>
+                  <option value="single" {{#if (eq client.civil_status 'single')}}selected{{/if}}>Single</option>
+                  <option value="married" {{#if (eq client.civil_status 'married')}}selected{{/if}}>Married</option>
+                  <option value="widowed" {{#if (eq client.civil_status 'widowed')}}selected{{/if}}>Widowed</option>
+                  <option value="separated" {{#if (eq client.civil_status 'separated')}}selected{{/if}}>Separated</option>
+                  <option value="annulled" {{#if (eq client.civil_status 'annulled')}}selected{{/if}}>Annulled</option>
+                  <option value="live_in" {{#if (eq client.civil_status 'live_in')}}selected{{/if}}>Live-in</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Religion</label>
+                <input type="text" class="form-control" name="religion" value="{{client.religion}}">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Contact Number</label>
+                <input type="tel" class="form-control" name="contact_number" value="{{client.contact_number}}" placeholder="09XXXXXXXXX">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-control" name="email" value="{{client.email}}">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header"><i class="bi bi-geo-alt me-2"></i>Address</div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-2">
+                <label class="form-label">House No.</label>
+                <input type="text" class="form-control" name="house_no" value="{{client.house_no}}">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Street</label>
+                <input type="text" class="form-control" name="street" value="{{client.street}}">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Barangay <span class="text-danger">*</span></label>
+                <select class="form-select" name="barangay" required>
+                  <option value="">Select Barangay</option>
+                  {{#each barangays}}
+                  <option value="{{this.name}}" {{#if (eq ../client.barangay this.name)}}selected{{/if}}>{{this.name}}</option>
+                  {{/each}}
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Municipality</label>
+                <input type="text" class="form-control" name="municipality" value="{{#if client.municipality}}{{client.municipality}}{{else}}Vinzons{{/if}}" readonly>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Province</label>
+                <input type="text" class="form-control" name="province" value="{{#if client.province}}{{client.province}}{{else}}Camarines Norte{{/if}}" readonly>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">ZIP Code</label>
+                <input type="text" class="form-control" name="zip_code" value="{{#if client.zip_code}}{{client.zip_code}}{{else}}4608{{/if}}">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Socioeconomic -->
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header"><i class="bi bi-briefcase me-2"></i>Socioeconomic Information</div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Educational Attainment</label>
+                <select class="form-select" name="educational_attainment">
+                  <option value="no_formal_education" {{#if (eq client.educational_attainment 'no_formal_education')}}selected{{/if}}>No Formal Education</option>
+                  <option value="elementary" {{#if (eq client.educational_attainment 'elementary')}}selected{{/if}}>Elementary</option>
+                  <option value="high_school" {{#if (eq client.educational_attainment 'high_school')}}selected{{/if}}>High School</option>
+                  <option value="vocational" {{#if (eq client.educational_attainment 'vocational')}}selected{{/if}}>Vocational</option>
+                  <option value="college" {{#if (eq client.educational_attainment 'college')}}selected{{/if}}>College</option>
+                  <option value="post_graduate" {{#if (eq client.educational_attainment 'post_graduate')}}selected{{/if}}>Post Graduate</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Employment Status</label>
+                <select class="form-select" name="employment_status">
+                  <option value="employed" {{#if (eq client.employment_status 'employed')}}selected{{/if}}>Employed</option>
+                  <option value="unemployed" {{#if (eq client.employment_status 'unemployed')}}selected{{/if}}>Unemployed</option>
+                  <option value="self_employed" {{#if (eq client.employment_status 'self_employed')}}selected{{/if}}>Self-Employed</option>
+                  <option value="student" {{#if (eq client.employment_status 'student')}}selected{{/if}}>Student</option>
+                  <option value="retired" {{#if (eq client.employment_status 'retired')}}selected{{/if}}>Retired</option>
+                  <option value="pwd" {{#if (eq client.employment_status 'pwd')}}selected{{/if}}>PWD</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Occupation</label>
+                <input type="text" class="form-control" name="occupation" value="{{client.occupation}}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Monthly Income (₱)</label>
+                <input type="number" class="form-control" name="monthly_income" value="{{client.monthly_income}}" min="0" step="0.01">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Household Size</label>
+                <input type="number" class="form-control" name="household_size" value="{{#if client.household_size}}{{client.household_size}}{{else}}1{{/if}}" min="1">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Household Head</label>
+                <input type="text" class="form-control" name="household_head" value="{{client.household_head}}">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classifications -->
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header"><i class="bi bi-tags me-2"></i>Classifications & IDs</div>
+          <div class="card-body">
+            <div class="mb-3">
+              <div class="form-section-title">Special Classifications</div>
+              <div class="row g-2">
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="is_4ps_beneficiary" id="is4ps" {{#if client.is_4ps_beneficiary}}checked{{/if}}>
+                    <label class="form-check-label" for="is4ps">4Ps Beneficiary</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="is_pwd" id="isPwd" {{#if client.is_pwd}}checked{{/if}}>
+                    <label class="form-check-label" for="isPwd">Person w/ Disability</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="is_senior_citizen" id="isSenior" {{#if client.is_senior_citizen}}checked{{/if}}>
+                    <label class="form-check-label" for="isSenior">Senior Citizen</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="is_solo_parent" id="isSoloParent" {{#if client.is_solo_parent}}checked{{/if}}>
+                    <label class="form-check-label" for="isSoloParent">Solo Parent</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="is_indigenous" id="isIndigenous" {{#if client.is_indigenous}}checked{{/if}}>
+                    <label class="form-check-label" for="isIndigenous">Indigenous People</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-section-title">Government IDs</div>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label small">PhilSys ID</label>
+                <input type="text" class="form-control form-control-sm" name="philsys_id" value="{{client.philsys_id}}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">PhilHealth ID</label>
+                <input type="text" class="form-control form-control-sm" name="philhealth_id" value="{{client.philhealth_id}}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">SSS ID</label>
+                <input type="text" class="form-control form-control-sm" name="sss_id" value="{{client.sss_id}}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">GSIS ID</label>
+                <input type="text" class="form-control form-control-sm" name="gsis_id" value="{{client.gsis_id}}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">TIN</label>
+                <input type="text" class="form-control form-control-sm" name="tin" value="{{client.tin}}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">Voter's ID</label>
+                <input type="text" class="form-control form-control-sm" name="voters_id" value="{{client.voters_id}}">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header"><i class="bi bi-sticky me-2"></i>Additional Notes</div>
+          <div class="card-body">
+            <textarea class="form-control" name="notes" rows="3" placeholder="Additional notes or remarks...">{{client.notes}}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="col-12">
+        <div class="d-flex gap-2 justify-content-end">
+          <a href="/clients{{#if isEdit}}/{{client.id}}{{/if}}" class="btn btn-outline-secondary">
+            <i class="bi bi-x-circle me-2"></i>Cancel
+          </a>
+          <button type="submit" class="btn btn-gov-primary">
+            <i class="bi bi-{{#if isEdit}}check-circle{{else}}person-plus{{/if}} me-2"></i>
+            {{#if isEdit}}Update Record{{else}}Register Client{{/if}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,161 @@
+<div class="container-fluid px-4 py-4">
+  <div class="page-header rounded mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active">Applications</li>
+      </ol>
+    </nav>
+    <div class="d-flex justify-content-between align-items-center">
+      <h1><i class="bi bi-file-earmark-text-fill me-2"></i>Applications</h1>
+      <a href="/applications/new" class="btn btn-gov-primary">
+        <i class="bi bi-plus-circle me-2"></i>New Application
+      </a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4">
+    <div class="card-body py-3">
+      <form method="GET" action="/applications" class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <div class="input-group search-bar">
+            <input type="text" class="form-control" name="search" value="{{filters.search}}" placeholder="Search reference, client...">
+            <button class="btn btn-gov-primary" type="submit"><i class="bi bi-search"></i></button>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" name="status">
+            <option value="">All Status</option>
+            <option value="pending" {{#if (eq filters.status 'pending')}}selected{{/if}}>Pending</option>
+            <option value="under_review" {{#if (eq filters.status 'under_review')}}selected{{/if}}>Under Review</option>
+            <option value="approved" {{#if (eq filters.status 'approved')}}selected{{/if}}>Approved</option>
+            <option value="rejected" {{#if (eq filters.status 'rejected')}}selected{{/if}}>Rejected</option>
+            <option value="completed" {{#if (eq filters.status 'completed')}}selected{{/if}}>Completed</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" name="serviceId">
+            <option value="">All Services</option>
+            {{#each services}}
+            <option value="{{this.id}}" {{#if (eq ../filters.serviceId (toString this.id))}}selected{{/if}}>{{this.name}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" name="priority">
+            <option value="">All Priority</option>
+            <option value="normal" {{#if (eq filters.priority 'normal')}}selected{{/if}}>Normal</option>
+            <option value="urgent" {{#if (eq filters.priority 'urgent')}}selected{{/if}}>Urgent</option>
+            <option value="emergency" {{#if (eq filters.priority 'emergency')}}selected{{/if}}>Emergency</option>
+          </select>
+        </div>
+        <div class="col-md-1">
+          <input type="date" class="form-control" name="dateFrom" value="{{filters.dateFrom}}" title="Date From">
+        </div>
+        <div class="col-md-1">
+          <input type="date" class="form-control" name="dateTo" value="{{filters.dateTo}}" title="Date To">
+        </div>
+        <div class="col-md-1">
+          <div class="d-flex gap-1">
+            <button type="submit" class="btn btn-outline-primary flex-grow-1">Go</button>
+            <a href="/applications" class="btn btn-outline-secondary">✕</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-list-ul me-2"></i>Showing {{applications.length}} of {{total}} applications</span>
+      <a href="/reports/export/csv?type=applications" class="btn btn-sm btn-outline-success">
+        <i class="bi bi-download me-1"></i>Export CSV
+      </a>
+    </div>
+    <div class="card-body p-0">
+      {{#if applications.length}}
+      <div class="table-responsive">
+        <table class="table table-gov table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Reference No.</th>
+              <th>Client</th>
+              <th>Service</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Amount</th>
+              <th>Assigned To</th>
+              <th>Submitted</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each applications}}
+            <tr>
+              <td><span class="ref-number">{{this.reference_number}}</span></td>
+              <td>
+                <div class="fw-semibold">{{this.client_name}}</div>
+                <div class="text-muted small">{{this.client_id}} | {{this.barangay}}</div>
+              </td>
+              <td>
+                <div>{{this.service_name}}</div>
+                <div class="text-muted small text-capitalize">{{this.service_category}}</div>
+              </td>
+              <td><span class="badge-status badge-priority-{{this.priority}}">{{this.priority}}</span></td>
+              <td><span class="badge-status badge-{{this.status}}">{{this.status}}</span></td>
+              <td class="small">
+                {{#if this.amount_approved}}
+                <span class="text-success fw-semibold">₱{{formatCurrency this.amount_approved}}</span>
+                {{else if this.amount_requested}}
+                <span class="text-muted">₱{{formatCurrency this.amount_requested}}</span>
+                {{else}}-{{/if}}
+              </td>
+              <td class="small text-muted">{{this.assigned_to_name}}</td>
+              <td class="small text-muted">{{formatDate this.submitted_at}}</td>
+              <td>
+                <a href="/applications/{{this.id}}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-eye me-1"></i>View
+                </a>
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+
+      {{#if (gt totalPages 1)}}
+      <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top">
+        <div class="text-muted small">Page {{page}} of {{totalPages}}</div>
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            {{#if (gt page 1)}}
+            <li class="page-item">
+              <a class="page-link" href="?page={{subtract page 1}}&status={{filters.status}}&search={{filters.search}}">
+                <i class="bi bi-chevron-left"></i>
+              </a>
+            </li>
+            {{/if}}
+            {{#if (lt page totalPages)}}
+            <li class="page-item">
+              <a class="page-link" href="?page={{add page 1}}&status={{filters.status}}&search={{filters.search}}">
+                <i class="bi bi-chevron-right"></i>
+              </a>
+            </li>
+            {{/if}}
+          </ul>
+        </nav>
+      </div>
+      {{/if}}
+
+      {{else}}
+      <div class="empty-state">
+        <i class="bi bi-file-earmark-text"></i>
+        <h5>No Applications Found</h5>
+        <p class="small">No applications match your search criteria.</p>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+</div>

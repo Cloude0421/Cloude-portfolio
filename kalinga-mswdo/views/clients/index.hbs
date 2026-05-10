@@ -1,0 +1,168 @@
+<div class="container-fluid px-4 py-4">
+  <!-- Page Header -->
+  <div class="page-header rounded mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active">Client Records</li>
+      </ol>
+    </nav>
+    <div class="d-flex justify-content-between align-items-center">
+      <h1><i class="bi bi-people-fill me-2"></i>Client Records</h1>
+      <a href="/clients/new" class="btn btn-gov-primary">
+        <i class="bi bi-person-plus-fill me-2"></i>Register Client
+      </a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4">
+    <div class="card-body py-3">
+      <form method="GET" action="/clients" class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <div class="input-group search-bar">
+            <input type="text" class="form-control" name="search" value="{{filters.search}}" placeholder="Search by name, ID, contact...">
+            <button class="btn btn-gov-primary" type="submit"><i class="bi bi-search"></i></button>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" name="barangay">
+            <option value="">All Barangays</option>
+            {{#each barangays}}
+            <option value="{{this.name}}" {{#if (eq ../filters.barangay this.name)}}selected{{/if}}>{{this.name}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" name="status">
+            <option value="">All Status</option>
+            <option value="active" {{#if (eq filters.status 'active')}}selected{{/if}}>Active</option>
+            <option value="inactive" {{#if (eq filters.status 'inactive')}}selected{{/if}}>Inactive</option>
+            <option value="deceased" {{#if (eq filters.status 'deceased')}}selected{{/if}}>Deceased</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" name="category">
+            <option value="">All Categories</option>
+            <option value="4ps" {{#if (eq filters.category '4ps')}}selected{{/if}}>4Ps Beneficiary</option>
+            <option value="pwd" {{#if (eq filters.category 'pwd')}}selected{{/if}}>PWD</option>
+            <option value="senior" {{#if (eq filters.category 'senior')}}selected{{/if}}>Senior Citizen</option>
+            <option value="solo_parent" {{#if (eq filters.category 'solo_parent')}}selected{{/if}}>Solo Parent</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+            <a href="/clients" class="btn btn-outline-secondary">Clear</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>
+        <i class="bi bi-list-ul me-2"></i>
+        Showing {{clients.length}} of {{total}} clients
+      </span>
+      <div class="d-flex gap-2">
+        <a href="/reports/export/csv?type=clients" class="btn btn-sm btn-outline-success">
+          <i class="bi bi-download me-1"></i>Export CSV
+        </a>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      {{#if clients.length}}
+      <div class="table-responsive">
+        <table class="table table-gov table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Client ID</th>
+              <th>Name</th>
+              <th>Age/Gender</th>
+              <th>Barangay</th>
+              <th>Contact</th>
+              <th>Categories</th>
+              <th>Status</th>
+              <th>Applications</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each clients}}
+            <tr>
+              <td><span class="client-id-badge">{{this.client_id}}</span></td>
+              <td>
+                <div class="fw-semibold">{{this.last_name}}, {{this.first_name}} {{this.middle_name}}</div>
+                <div class="text-muted small">Registered: {{formatDate this.created_at}}</div>
+              </td>
+              <td>
+                <div>{{this.age}} yrs</div>
+                <div class="text-muted small text-capitalize">{{this.gender}}</div>
+              </td>
+              <td>{{this.barangay}}</td>
+              <td class="small">{{this.contact_number}}</td>
+              <td>
+                {{#if this.is_4ps_beneficiary}}<span class="badge bg-primary me-1" style="font-size:0.65rem;">4Ps</span>{{/if}}
+                {{#if this.is_pwd}}<span class="badge bg-info me-1" style="font-size:0.65rem;">PWD</span>{{/if}}
+                {{#if this.is_senior_citizen}}<span class="badge bg-warning text-dark me-1" style="font-size:0.65rem;">SC</span>{{/if}}
+                {{#if this.is_solo_parent}}<span class="badge bg-success me-1" style="font-size:0.65rem;">SP</span>{{/if}}
+              </td>
+              <td><span class="badge-status badge-{{this.status}}">{{this.status}}</span></td>
+              <td class="text-center">
+                <span class="badge bg-secondary">{{this.application_count}}</span>
+              </td>
+              <td>
+                <div class="d-flex gap-1">
+                  <a href="/clients/{{this.id}}" class="btn btn-sm btn-outline-primary" title="View">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <a href="/clients/{{this.id}}/edit" class="btn btn-sm btn-outline-secondary" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      {{#if (gt totalPages 1)}}
+      <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top">
+        <div class="text-muted small">Page {{page}} of {{totalPages}}</div>
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            {{#if (gt page 1)}}
+            <li class="page-item">
+              <a class="page-link" href="?page={{subtract page 1}}&search={{filters.search}}&barangay={{filters.barangay}}&status={{filters.status}}&category={{filters.category}}">
+                <i class="bi bi-chevron-left"></i>
+              </a>
+            </li>
+            {{/if}}
+            {{#if (lt page totalPages)}}
+            <li class="page-item">
+              <a class="page-link" href="?page={{add page 1}}&search={{filters.search}}&barangay={{filters.barangay}}&status={{filters.status}}&category={{filters.category}}">
+                <i class="bi bi-chevron-right"></i>
+              </a>
+            </li>
+            {{/if}}
+          </ul>
+        </nav>
+      </div>
+      {{/if}}
+
+      {{else}}
+      <div class="empty-state">
+        <i class="bi bi-people"></i>
+        <h5>No Clients Found</h5>
+        <p class="small">No client records match your search criteria.</p>
+        <a href="/clients/new" class="btn btn-gov-primary btn-sm">Register New Client</a>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,249 @@
+<div class="container-fluid px-4 py-4">
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h4 fw-bold mb-0" style="color:#1a3a6b;">
+        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+      </h1>
+      <p class="text-muted small mb-0">Welcome back, {{currentUser.fullName}} | {{currentUser.roleDisplay}}</p>
+    </div>
+    <div class="text-muted small">
+      <i class="bi bi-calendar3 me-1"></i>
+      <span id="currentDate"></span>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="stat-card stat-card-primary">
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-value">{{clientStats.total}}</div>
+        <div class="stat-label">Total Clients</div>
+        <div class="stat-change"><i class="bi bi-person-check me-1"></i>{{clientStats.active}} Active</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="stat-card stat-card-warning">
+        <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+        <div class="stat-value">{{appStats.pending}}</div>
+        <div class="stat-label">Pending</div>
+        <div class="stat-change"><i class="bi bi-clock me-1"></i>Awaiting Review</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="stat-card stat-card-info">
+        <div class="stat-icon"><i class="bi bi-search"></i></div>
+        <div class="stat-value">{{appStats.under_review}}</div>
+        <div class="stat-label">Under Review</div>
+        <div class="stat-change"><i class="bi bi-eye me-1"></i>Being Processed</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="stat-card stat-card-success">
+        <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+        <div class="stat-value">{{appStats.approved}}</div>
+        <div class="stat-label">Approved</div>
+        <div class="stat-change"><i class="bi bi-currency-dollar me-1"></i>₱{{formatCurrency appStats.total_amount_approved}}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="stat-card stat-card-danger">
+        <div class="stat-icon"><i class="bi bi-x-circle-fill"></i></div>
+        <div class="stat-value">{{appStats.rejected}}</div>
+        <div class="stat-label">Rejected</div>
+        <div class="stat-change"><i class="bi bi-file-x me-1"></i>Applications</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="stat-card stat-card-purple">
+        <div class="stat-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <div class="stat-value">{{appStats.emergency}}</div>
+        <div class="stat-label">Emergency</div>
+        <div class="stat-change"><i class="bi bi-lightning me-1"></i>Priority Cases</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client Category Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card text-center p-3">
+        <div class="text-primary fs-2 fw-bold">{{clientStats.beneficiaries_4ps}}</div>
+        <div class="small text-muted">4Ps Beneficiaries</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center p-3">
+        <div class="text-info fs-2 fw-bold">{{clientStats.pwd}}</div>
+        <div class="small text-muted">Persons w/ Disability</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center p-3">
+        <div class="text-warning fs-2 fw-bold">{{clientStats.senior_citizens}}</div>
+        <div class="small text-muted">Senior Citizens</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center p-3">
+        <div class="text-success fs-2 fw-bold">{{clientStats.solo_parents}}</div>
+        <div class="small text-muted">Solo Parents</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- Monthly Trend Chart -->
+    <div class="col-lg-8">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-bar-chart-line me-2"></i>Monthly Application Trend</span>
+          <a href="/reports" class="btn btn-sm btn-outline-primary">View Reports</a>
+        </div>
+        <div class="card-body">
+          <div class="chart-container">
+            <canvas id="monthlyChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-activity me-2"></i>Recent Activity</span>
+          <a href="/admin/audit-logs" class="btn btn-sm btn-outline-secondary">View All</a>
+        </div>
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush" style="max-height:320px;overflow-y:auto;">
+            {{#each recentActivity}}
+            <div class="list-group-item px-3 py-2">
+              <div class="d-flex gap-2 align-items-start">
+                <div class="audit-action-{{this.action}} mt-1">
+                  <i class="bi bi-circle-fill" style="font-size:0.5rem;"></i>
+                </div>
+                <div class="flex-grow-1 min-w-0">
+                  <div class="small fw-semibold text-truncate">{{this.username}}</div>
+                  <div class="text-muted" style="font-size:0.75rem;">{{this.description}}</div>
+                  <div class="text-muted" style="font-size:0.7rem;">{{formatDate this.created_at}}</div>
+                </div>
+              </div>
+            </div>
+            {{else}}
+            <div class="empty-state py-4">
+              <i class="bi bi-journal-text"></i>
+              <p class="small mt-2">No recent activity</p>
+            </div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Applications -->
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-hourglass-split me-2 text-warning"></i>Pending Applications</span>
+          <a href="/applications?status=pending" class="btn btn-sm btn-warning">View All Pending</a>
+        </div>
+        <div class="card-body p-0">
+          {{#if pendingApps.length}}
+          <div class="table-responsive">
+            <table class="table table-gov table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Reference No.</th>
+                  <th>Client</th>
+                  <th>Service</th>
+                  <th>Priority</th>
+                  <th>Submitted</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {{#each pendingApps}}
+                <tr>
+                  <td><span class="ref-number">{{this.reference_number}}</span></td>
+                  <td>
+                    <div class="fw-semibold">{{this.client_name}}</div>
+                    <div class="text-muted small">{{this.barangay}}</div>
+                  </td>
+                  <td>{{this.service_name}}</td>
+                  <td>
+                    <span class="badge-status badge-priority-{{this.priority}}">
+                      {{this.priority}}
+                    </span>
+                  </td>
+                  <td class="text-muted small">{{formatDate this.submitted_at}}</td>
+                  <td>
+                    <a href="/applications/{{this.id}}" class="btn btn-sm btn-outline-primary">
+                      <i class="bi bi-eye me-1"></i>Review
+                    </a>
+                  </td>
+                </tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+          {{else}}
+          <div class="empty-state">
+            <i class="bi bi-check-circle text-success"></i>
+            <h5>No Pending Applications</h5>
+            <p class="small">All applications have been processed.</p>
+          </div>
+          {{/if}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Set current date
+  document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-PH', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  // Monthly Chart
+  const monthlyData = {{{monthlyTrend}}};
+  if (monthlyData.length > 0) {
+    const ctx = document.getElementById('monthlyChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: monthlyData.map(d => d.month),
+        datasets: [
+          {
+            label: 'Total Applications',
+            data: monthlyData.map(d => d.count),
+            backgroundColor: 'rgba(26, 58, 107, 0.7)',
+            borderColor: 'rgba(26, 58, 107, 1)',
+            borderWidth: 1,
+            borderRadius: 4
+          },
+          {
+            label: 'Approved',
+            data: monthlyData.map(d => d.approved),
+            backgroundColor: 'rgba(25, 135, 84, 0.7)',
+            borderColor: 'rgba(25, 135, 84, 1)',
+            borderWidth: 1,
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top' }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1 } }
+        }
+      }
+    });
+  }
+</script>

@@ -1,0 +1,37 @@
+<div class="container-fluid px-4 py-4">
+  <div class="page-header rounded mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active">Services</li>
+      </ol>
+    </nav>
+    <h1><i class="bi bi-heart-fill me-2"></i>Social Welfare Services</h1>
+  </div>
+
+  <div class="row g-3">
+    {{#each services}}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">{{this.name}}</span>
+          <span class="badge {{#if this.is_active}}bg-success{{else}}bg-secondary{{/if}}">
+            {{#if this.is_active}}Active{{else}}Inactive{{/if}}
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="mb-2">
+            <span class="badge bg-primary text-capitalize">{{this.category}}</span>
+            <span class="badge bg-secondary ms-1">{{this.code}}</span>
+          </div>
+          <p class="small text-muted mb-2">{{this.description}}</p>
+          {{#if this.max_amount}}
+          <div class="small"><strong>Max Amount:</strong> ₱{{this.max_amount}}</div>
+          {{/if}}
+          <div class="small"><strong>Processing:</strong> {{this.processing_days}} days</div>
+        </div>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+</div>

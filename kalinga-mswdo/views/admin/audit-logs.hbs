@@ -1,0 +1,172 @@
+<div class="container-fluid px-4 py-4">
+  <div class="page-header rounded mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active">Audit Logs</li>
+      </ol>
+    </nav>
+    <h1><i class="bi bi-journal-text me-2"></i>Audit Logs</h1>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card text-center p-3">
+        <div class="fs-3 fw-bold text-primary">{{auditStats.total}}</div>
+        <div class="small text-muted">Total Events</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center p-3">
+        <div class="fs-3 fw-bold text-success">{{auditStats.logins}}</div>
+        <div class="small text-muted">Successful Logins</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center p-3">
+        <div class="fs-3 fw-bold text-danger">{{auditStats.failed_logins}}</div>
+        <div class="small text-muted">Failed Logins</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center p-3">
+        <div class="fs-3 fw-bold text-info">{{auditStats.today}}</div>
+        <div class="small text-muted">Today's Events</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4">
+    <div class="card-body py-3">
+      <form method="GET" action="/admin/audit-logs" class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <div class="input-group search-bar">
+            <input type="text" class="form-control" name="search" value="{{filters.search}}" placeholder="Search username, description, IP...">
+            <button class="btn btn-gov-primary" type="submit"><i class="bi bi-search"></i></button>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" name="action">
+            <option value="">All Actions</option>
+            {{#each actions}}
+            <option value="{{this.action}}" {{#if (eq ../filters.action this.action)}}selected{{/if}}>{{this.action}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" name="module">
+            <option value="">All Modules</option>
+            {{#each modules}}
+            <option value="{{this.module}}" {{#if (eq ../filters.module this.module)}}selected{{/if}}>{{this.module}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" name="status">
+            <option value="">All Status</option>
+            <option value="success" {{#if (eq filters.status 'success')}}selected{{/if}}>Success</option>
+            <option value="failed" {{#if (eq filters.status 'failed')}}selected{{/if}}>Failed</option>
+            <option value="warning" {{#if (eq filters.status 'warning')}}selected{{/if}}>Warning</option>
+          </select>
+        </div>
+        <div class="col-md-1">
+          <input type="date" class="form-control" name="dateFrom" value="{{filters.dateFrom}}">
+        </div>
+        <div class="col-md-1">
+          <input type="date" class="form-control" name="dateTo" value="{{filters.dateTo}}">
+        </div>
+        <div class="col-md-1">
+          <div class="d-flex gap-1">
+            <button type="submit" class="btn btn-outline-primary flex-grow-1">Go</button>
+            <a href="/admin/audit-logs" class="btn btn-outline-secondary">✕</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Logs Table -->
+  <div class="card">
+    <div class="card-header">
+      <i class="bi bi-list-ul me-2"></i>Showing {{logs.length}} of {{total}} events
+    </div>
+    <div class="card-body p-0">
+      {{#if logs.length}}
+      <div class="table-responsive">
+        <table class="table table-gov table-hover mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Action</th>
+              <th>Module</th>
+              <th>Description</th>
+              <th>IP Address</th>
+              <th>Status</th>
+              <th>Date/Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each logs}}
+            <tr>
+              <td class="text-muted small">{{this.id}}</td>
+              <td>
+                <div class="fw-semibold small">{{this.username}}</div>
+                <div class="text-muted" style="font-size:0.7rem;">{{this.user_role}}</div>
+              </td>
+              <td>
+                <span class="audit-action-{{this.action}} fw-semibold small">{{this.action}}</span>
+              </td>
+              <td class="small text-muted">{{this.module}}</td>
+              <td class="small" style="max-width:250px;">
+                <div class="text-truncate" title="{{this.description}}">{{this.description}}</div>
+              </td>
+              <td class="small text-muted font-monospace">{{this.ip_address}}</td>
+              <td>
+                <span class="badge {{#if (eq this.status 'success')}}bg-success{{else if (eq this.status 'failed')}}bg-danger{{else}}bg-warning text-dark{{/if}}">
+                  {{this.status}}
+                </span>
+              </td>
+              <td class="small text-muted">{{formatDate this.created_at}}</td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+
+      {{#if (gt totalPages 1)}}
+      <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top">
+        <div class="text-muted small">Page {{page}} of {{totalPages}}</div>
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            {{#if (gt page 1)}}
+            <li class="page-item">
+              <a class="page-link" href="?page={{subtract page 1}}&search={{filters.search}}&action={{filters.action}}&module={{filters.module}}">
+                <i class="bi bi-chevron-left"></i>
+              </a>
+            </li>
+            {{/if}}
+            {{#if (lt page totalPages)}}
+            <li class="page-item">
+              <a class="page-link" href="?page={{add page 1}}&search={{filters.search}}&action={{filters.action}}&module={{filters.module}}">
+                <i class="bi bi-chevron-right"></i>
+              </a>
+            </li>
+            {{/if}}
+          </ul>
+        </nav>
+      </div>
+      {{/if}}
+
+      {{else}}
+      <div class="empty-state">
+        <i class="bi bi-journal"></i>
+        <h5>No Audit Logs Found</h5>
+        <p class="small">No events match your search criteria.</p>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+</div>

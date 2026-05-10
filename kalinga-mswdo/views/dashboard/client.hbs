@@ -1,0 +1,89 @@
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h4 fw-bold mb-0" style="color:#1a3a6b;">
+        <i class="bi bi-house-fill me-2"></i>My Dashboard
+      </h1>
+      <p class="text-muted small mb-0">Welcome, {{currentUser.fullName}}</p>
+    </div>
+    <a href="/applications/new" class="btn btn-gov-primary">
+      <i class="bi bi-plus-circle me-2"></i>New Application
+    </a>
+  </div>
+
+  {{#if client}}
+  <!-- Client Info Card -->
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-person-badge me-2"></i>My Profile</div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <p class="mb-1"><strong>Client ID:</strong> <span class="client-id-badge">{{client.client_id}}</span></p>
+          <p class="mb-1"><strong>Name:</strong> {{client.first_name}} {{client.middle_name}} {{client.last_name}}</p>
+          <p class="mb-1"><strong>Barangay:</strong> {{client.barangay}}, {{client.municipality}}</p>
+        </div>
+        <div class="col-md-6">
+          <p class="mb-1"><strong>Contact:</strong> {{client.contact_number}}</p>
+          <p class="mb-1"><strong>Status:</strong> <span class="badge-status badge-{{client.status}}">{{client.status}}</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  {{else}}
+  <div class="alert alert-info">
+    <i class="bi bi-info-circle me-2"></i>
+    Your client profile has not been set up yet. Please visit the MSWDO office to register.
+  </div>
+  {{/if}}
+
+  <!-- My Applications -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-file-earmark-text me-2"></i>My Applications</span>
+      <a href="/applications/new" class="btn btn-sm btn-gov-primary">
+        <i class="bi bi-plus me-1"></i>Apply Now
+      </a>
+    </div>
+    <div class="card-body p-0">
+      {{#if applications.length}}
+      <div class="table-responsive">
+        <table class="table table-gov table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Reference No.</th>
+              <th>Service</th>
+              <th>Status</th>
+              <th>Amount</th>
+              <th>Submitted</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each applications}}
+            <tr>
+              <td><span class="ref-number">{{this.reference_number}}</span></td>
+              <td>{{this.service_name}}</td>
+              <td><span class="badge-status badge-{{this.status}}">{{this.status}}</span></td>
+              <td>{{#if this.amount_approved}}₱{{formatCurrency this.amount_approved}}{{else}}-{{/if}}</td>
+              <td class="text-muted small">{{formatDate this.submitted_at}}</td>
+              <td>
+                <a href="/applications/{{this.id}}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-eye me-1"></i>View
+                </a>
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+      {{else}}
+      <div class="empty-state">
+        <i class="bi bi-file-earmark-plus"></i>
+        <h5>No Applications Yet</h5>
+        <p class="small">Submit your first application for social welfare assistance.</p>
+        <a href="/applications/new" class="btn btn-gov-primary btn-sm">Apply Now</a>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+</div>

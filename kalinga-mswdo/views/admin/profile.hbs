@@ -1,0 +1,66 @@
+<div class="container-fluid px-4 py-4">
+  <div class="page-header rounded mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active">My Profile</li>
+      </ol>
+    </nav>
+    <h1><i class="bi bi-person-circle me-2"></i>My Profile</h1>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="card text-center p-4">
+        <div class="mb-3">
+          <div class="avatar-large mx-auto mb-3" style="width:80px;height:80px;background:var(--gov-primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:white;font-weight:700;">
+            {{userInitials user.first_name user.last_name}}
+          </div>
+          <h5 class="fw-bold mb-0">{{user.first_name}} {{user.last_name}}</h5>
+          <p class="text-muted small">{{user.role_display}}</p>
+        </div>
+        <div class="text-start">
+          <div class="mb-2"><i class="bi bi-envelope me-2 text-muted"></i>{{user.email}}</div>
+          <div class="mb-2"><i class="bi bi-telephone me-2 text-muted"></i>{{user.contact_number}}</div>
+          <div class="mb-2"><i class="bi bi-building me-2 text-muted"></i>{{user.department}}</div>
+          <div class="mb-2"><i class="bi bi-briefcase me-2 text-muted"></i>{{user.position}}</div>
+          <div class="mb-2"><i class="bi bi-clock me-2 text-muted"></i>Last login: {{formatDate user.last_login}}</div>
+        </div>
+        <a href="/auth/change-password" class="btn btn-outline-primary mt-3">
+          <i class="bi bi-key me-2"></i>Change Password
+        </a>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header"><i class="bi bi-clock-history me-2"></i>Recent Login History</div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-gov table-hover mb-0">
+              <thead>
+                <tr><th>Action</th><th>IP Address</th><th>Status</th><th>Date/Time</th></tr>
+              </thead>
+              <tbody>
+                {{#each loginHistory}}
+                <tr>
+                  <td><span class="audit-action-{{this.action}} fw-semibold small">{{this.action}}</span></td>
+                  <td class="small font-monospace">{{this.ip_address}}</td>
+                  <td>
+                    <span class="badge {{#if (eq this.status 'success')}}bg-success{{else}}bg-danger{{/if}}">
+                      {{this.status}}
+                    </span>
+                  </td>
+                  <td class="small text-muted">{{formatDate this.created_at}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="4" class="text-center text-muted py-3">No login history</td></tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

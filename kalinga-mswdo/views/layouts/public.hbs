@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <!-- Public Header -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary-gov shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+        <i class="bi bi-shield-fill-check fs-4"></i>
+        <div>
+          <div class="fw-bold">KALINGA-MSWDO</div>
+          <div style="font-size:0.7rem;opacity:0.8;">LGU Vinzons, Camarines Norte</div>
+        </div>
+      </a>
+      <div class="navbar-nav ms-auto">
+        <a class="nav-link" href="/auth/login"><i class="bi bi-box-arrow-in-right me-1"></i>Staff Login</a>
+        <a class="nav-link" href="/applications/track"><i class="bi bi-search me-1"></i>Track Application</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-4">
+    {{{body}}}
+  </main>
+
+  <!-- Public Footer -->
+  <footer class="bg-dark text-white py-4 mt-5">
+    <div class="container text-center">
+      <p class="mb-1 small">Municipal Social Welfare and Development Office</p>
+      <p class="mb-1 small">LGU Vinzons, Camarines Norte, Philippines</p>
+      <p class="mb-0 text-muted small">© 2024 KALINGA-MSWDO System. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

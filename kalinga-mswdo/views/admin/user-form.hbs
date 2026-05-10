@@ -1,0 +1,110 @@
+<div class="container-fluid px-4 py-4">
+  <div class="page-header rounded mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/admin/users">Users</a></li>
+        <li class="breadcrumb-item active">{{#if isEdit}}Edit User{{else}}Create User{{/if}}</li>
+      </ol>
+    </nav>
+    <h1><i class="bi bi-person-{{#if isEdit}}gear{{else}}plus{{/if}} me-2"></i>{{#if isEdit}}Edit User Account{{else}}Create User Account{{/if}}</h1>
+  </div>
+
+  {{#if messages.error.length}}
+  <div class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{#each messages.error}}{{this}}{{/each}}
+  </div>
+  {{/if}}
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <form action="{{#if isEdit}}/admin/users/{{user.id}}/edit{{else}}/admin/users{{/if}}" method="POST">
+        <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+        <div class="card mb-3">
+          <div class="card-header"><i class="bi bi-person me-2"></i>Personal Information</div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">First Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="first_name" value="{{user.first_name}}" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Middle Name</label>
+                <input type="text" class="form-control" name="middle_name" value="{{user.middle_name}}">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="last_name" value="{{user.last_name}}" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Employee ID</label>
+                <input type="text" class="form-control" name="employee_id" value="{{user.employee_id}}" placeholder="EMP-XXXX">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Department</label>
+                <input type="text" class="form-control" name="department" value="{{user.department}}" placeholder="e.g. MSWDO">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Position</label>
+                <input type="text" class="form-control" name="position" value="{{user.position}}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Contact Number</label>
+                <input type="tel" class="form-control" name="contact_number" value="{{user.contact_number}}">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header"><i class="bi bi-shield-lock me-2"></i>Account Credentials</div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Username <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="username" value="{{user.username}}" required {{#if isEdit}}readonly{{/if}}>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email <span class="text-danger">*</span></label>
+                <input type="email" class="form-control" name="email" value="{{user.email}}" required>
+              </div>
+              {{#unless isEdit}}
+              <div class="col-md-6">
+                <label class="form-label">Password <span class="text-danger">*</span></label>
+                <input type="password" class="form-control" name="password" required minlength="8">
+                <div class="form-text">Min 8 chars with uppercase, lowercase, number, special char.</div>
+              </div>
+              {{/unless}}
+              <div class="col-md-6">
+                <label class="form-label">Role <span class="text-danger">*</span></label>
+                <select class="form-select" name="role_id" required>
+                  <option value="">Select Role</option>
+                  {{#each roles}}
+                  <option value="{{this.id}}" {{#if (eq ../user.role_id this.id)}}selected{{/if}}>{{this.display_name}}</option>
+                  {{/each}}
+                </select>
+              </div>
+              {{#if isEdit}}
+              <div class="col-md-6">
+                <label class="form-label">Status</label>
+                <select class="form-select" name="is_active">
+                  <option value="1" {{#if user.is_active}}selected{{/if}}>Active</option>
+                  <option value="0" {{#unless user.is_active}}selected{{/unless}}>Inactive</option>
+                </select>
+              </div>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 justify-content-end">
+          <a href="/admin/users" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-gov-primary">
+            <i class="bi bi-check-circle me-2"></i>{{#if isEdit}}Update User{{else}}Create User{{/if}}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

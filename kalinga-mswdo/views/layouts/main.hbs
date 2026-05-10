@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="description" content="KALINGA-MSWDO - Municipal Social Welfare and Development Office Management System">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{title}}</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary-gov fixed-top shadow-sm" id="topNavbar">
+    <div class="container-fluid px-3">
+      <!-- Brand -->
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/dashboard">
+        <div class="brand-logo">
+          <i class="bi bi-shield-fill-check fs-4"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">KALINGA-MSWDO</span>
+          <span class="brand-sub d-none d-md-block">LGU Vinzons, Camarines Norte</span>
+        </div>
+      </a>
+
+      <!-- Mobile Toggle -->
+      <button class="navbar-toggler border-0" type="button" id="sidebarToggle">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Right Nav -->
+      <div class="navbar-nav ms-auto d-flex flex-row align-items-center gap-2">
+        <!-- Notifications -->
+        <div class="nav-item dropdown">
+          <a class="nav-link position-relative px-2" href="#" data-bs-toggle="dropdown" id="notifDropdown">
+            <i class="bi bi-bell fs-5"></i>
+            {{#if unreadCount}}
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge">
+              {{unreadCount}}
+            </span>
+            {{/if}}
+          </a>
+          <div class="dropdown-menu dropdown-menu-end notification-dropdown shadow" style="width:360px;">
+            <div class="dropdown-header d-flex justify-content-between align-items-center px-3 py-2">
+              <span class="fw-semibold">Notifications</span>
+              <a href="#" class="text-muted small" id="markAllRead">Mark all read</a>
+            </div>
+            <div class="dropdown-divider m-0"></div>
+            <div id="notifList" style="max-height:300px;overflow-y:auto;">
+              {{#if notifications}}
+                {{#each notifications}}
+                <a href="/admin/notifications" class="dropdown-item py-2 px-3 {{#unless this.is_read}}bg-light{{/unless}}">
+                  <div class="d-flex gap-2">
+                    <div class="notif-icon text-{{this.type}} mt-1">
+                      <i class="bi bi-info-circle-fill"></i>
+                    </div>
+                    <div>
+                      <div class="fw-semibold small">{{this.title}}</div>
+                      <div class="text-muted small">{{this.message}}</div>
+                    </div>
+                  </div>
+                </a>
+                {{/each}}
+              {{else}}
+                <div class="text-center text-muted py-4 small">No notifications</div>
+              {{/if}}
+            </div>
+            <div class="dropdown-divider m-0"></div>
+            <a href="/admin/notifications" class="dropdown-item text-center text-primary small py-2">View all notifications</a>
+          </div>
+        </div>
+
+        <!-- User Profile -->
+        <div class="nav-item dropdown">
+          <a class="nav-link d-flex align-items-center gap-2 px-2" href="#" data-bs-toggle="dropdown">
+            <div class="user-avatar">
+              {{#if currentUser.profilePhoto}}
+                <img src="/uploads/profiles/{{currentUser.profilePhoto}}" alt="Profile" class="rounded-circle" width="32" height="32">
+              {{else}}
+                <div class="avatar-initials">{{userInitials currentUser.firstName currentUser.lastName}}</div>
+              {{/if}}
+            </div>
+            <div class="d-none d-md-block">
+              <div class="user-name small fw-semibold">{{currentUser.fullName}}</div>
+              <div class="user-role text-white-50" style="font-size:0.7rem;">{{currentUser.roleDisplay}}</div>
+            </div>
+            <i class="bi bi-chevron-down small"></i>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow">
+            <li><h6 class="dropdown-header">{{currentUser.fullName}}</h6></li>
+            <li><span class="dropdown-item-text text-muted small">{{currentUser.email}}</span></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/admin/profile"><i class="bi bi-person me-2"></i>My Profile</a></li>
+            <li><a class="dropdown-item" href="/auth/change-password"><i class="bi bi-key me-2"></i>Change Password</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="/auth/logout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="text-center py-3">
+        <div class="sidebar-logo mb-2">
+          <i class="bi bi-building-fill text-primary fs-2"></i>
+        </div>
+        <div class="small text-muted">Municipal Social Welfare</div>
+        <div class="small text-muted">& Development Office</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav flex-column">
+        <!-- Dashboard -->
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive '/dashboard')}}active{{/if}}" href="/dashboard">
+            <i class="bi bi-speedometer2"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <!-- Client Management -->
+        {{#if (hasPermission currentUser.permissions 'clients' 'view')}}
+        <li class="nav-section-title">Client Services</li>
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive '/clients')}}active{{/if}}" href="/clients">
+            <i class="bi bi-people-fill"></i>
+            <span>Client Records</span>
+          </a>
+        </li>
+        {{/if}}
+
+        <!-- Applications -->
+        {{#if (hasPermission currentUser.permissions 'applications' 'view')}}
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive '/applications')}}active{{/if}}" href="/applications">
+            <i class="bi bi-file-earmark-text-fill"></i>
+            <span>Applications</span>
+          </a>
+        </li>
+        {{/if}}
+
+        <!-- Services -->
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive '/admin/services')}}active{{/if}}" href="/admin/services">
+            <i class="bi bi-heart-fill"></i>
+            <span>Services</span>
+          </a>
+        </li>
+
+        <!-- Reports -->
+        {{#if (hasPermission currentUser.permissions 'reports' 'view')}}
+        <li class="nav-section-title">Analytics</li>
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive '/reports')}}active{{/if}}" href="/reports">
+            <i class="bi bi-bar-chart-fill"></i>
+            <span>Reports & Analytics</span>
+          </a>
+        </li>
+        {{/if}}
+
+        <!-- Admin Section -->
+        {{#if (hasPermission currentUser.permissions 'users' 'view')}}
+        <li class="nav-section-title">Administration</li>
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive '/admin/users')}}active{{/if}}" href="/admin/users">
+            <i class="bi bi-person-gear"></i>
+            <span>User Management</span>
+          </a>
+        </li>
+        {{/if}}
+
+        {{#if (hasPermission currentUser.permissions 'audit_logs' 'view')}}
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive '/admin/audit-logs')}}active{{/if}}" href="/admin/audit-logs">
+            <i class="bi bi-journal-text"></i>
+            <span>Audit Logs</span>
+          </a>
+        </li>
+        {{/if}}
+
+        <!-- Divider -->
+        <li class="nav-section-title">Account</li>
+        <li class="nav-item">
+          <a class="nav-link" href="/admin/profile">
+            <i class="bi bi-person-circle"></i>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-danger" href="/auth/logout">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="text-center text-muted small py-2">
+        <div>KALINGA-MSWDO v1.0</div>
+        <div>© 2024 LGU Vinzons</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content" id="mainContent">
+    <!-- Flash Messages -->
+    {{#if messages.error.length}}
+    <div class="alert alert-danger alert-dismissible fade show mx-3 mt-3 mb-0" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      {{#each messages.error}}{{this}}{{/each}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {{/if}}
+    {{#if messages.success.length}}
+    <div class="alert alert-success alert-dismissible fade show mx-3 mt-3 mb-0" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      {{#each messages.success}}{{this}}{{/each}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {{/if}}
+    {{#if messages.warning.length}}
+    <div class="alert alert-warning alert-dismissible fade show mx-3 mt-3 mb-0" role="alert">
+      <i class="bi bi-exclamation-circle-fill me-2"></i>
+      {{#each messages.warning}}{{this}}{{/each}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {{/if}}
+
+    <!-- Page Content -->
+    {{{body}}}
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Custom JS -->
+  <script src="/js/app.js"></script>
+  <script>
+    // Sidebar toggle
+    document.getElementById('sidebarToggle').addEventListener('click', function() {
+      document.getElementById('sidebar').classList.toggle('show');
+      document.getElementById('mainContent').classList.toggle('sidebar-open');
+    });
+
+    // Mark all notifications read
+    const markAllBtn = document.getElementById('markAllRead');
+    if (markAllBtn) {
+      markAllBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        await fetch('/admin/notifications/mark-all-read', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+        const badge = document.getElementById('notifBadge');
+        if (badge) badge.remove();
+      });
+    }
+
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(() => {
+      document.querySelectorAll('.alert').forEach(alert => {
+        const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+        bsAlert.close();
+      });
+    }, 5000);
+  </script>
+</body>
+</html>

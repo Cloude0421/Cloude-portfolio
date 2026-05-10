@@ -1,0 +1,222 @@
+<div class="container-fluid px-4 py-4">
+  <div class="page-header rounded mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/applications">Applications</a></li>
+        <li class="breadcrumb-item active">{{application.reference_number}}</li>
+      </ol>
+    </nav>
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h1>Application Details</h1>
+        <span class="ref-number fs-5">{{application.reference_number}}</span>
+        <span class="badge-status badge-{{application.status}} ms-2">{{application.status}}</span>
+        <span class="badge-status badge-priority-{{application.priority}} ms-1">{{application.priority}}</span>
+      </div>
+      <div class="d-flex gap-2">
+        <button onclick="window.print()" class="btn btn-outline-secondary no-print">
+          <i class="bi bi-printer me-1"></i>Print
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- Main Details -->
+    <div class="col-lg-8">
+      <!-- Application Info -->
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-file-earmark-text me-2"></i>Application Information</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <table class="table table-sm table-borderless">
+                <tr><td class="text-muted" width="40%">Reference No.</td><td><span class="ref-number">{{application.reference_number}}</span></td></tr>
+                <tr><td class="text-muted">Service</td><td class="fw-semibold">{{application.service_name}}</td></tr>
+                <tr><td class="text-muted">Category</td><td class="text-capitalize">{{application.service_category}}</td></tr>
+                <tr><td class="text-muted">Submitted Via</td><td class="text-capitalize">{{application.submitted_via}}</td></tr>
+                <tr><td class="text-muted">Submitted At</td><td>{{formatDate application.submitted_at}}</td></tr>
+              </table>
+            </div>
+            <div class="col-md-6">
+              <table class="table table-sm table-borderless">
+                <tr><td class="text-muted" width="40%">Amount Requested</td><td>{{#if application.amount_requested}}₱{{formatCurrency application.amount_requested}}{{else}}-{{/if}}</td></tr>
+                <tr><td class="text-muted">Amount Approved</td><td class="text-success fw-semibold">{{#if application.amount_approved}}₱{{formatCurrency application.amount_approved}}{{else}}-{{/if}}</td></tr>
+                <tr><td class="text-muted">Assigned To</td><td>{{application.assigned_to_name}}</td></tr>
+                <tr><td class="text-muted">Reviewed By</td><td>{{application.reviewed_by_name}}</td></tr>
+                <tr><td class="text-muted">Approved By</td><td>{{application.approved_by_name}}</td></tr>
+              </table>
+            </div>
+            <div class="col-12">
+              <label class="form-label text-muted">Purpose / Reason for Application</label>
+              <div class="p-3 bg-light rounded">{{application.purpose}}</div>
+            </div>
+            {{#if application.applicant_remarks}}
+            <div class="col-12">
+              <label class="form-label text-muted">Applicant Remarks</label>
+              <div class="p-3 bg-light rounded">{{application.applicant_remarks}}</div>
+            </div>
+            {{/if}}
+            {{#if application.staff_remarks}}
+            <div class="col-12">
+              <label class="form-label text-muted">Staff Remarks</label>
+              <div class="p-3 bg-light rounded border-start border-primary border-3">{{application.staff_remarks}}</div>
+            </div>
+            {{/if}}
+            {{#if application.rejection_reason}}
+            <div class="col-12">
+              <label class="form-label text-danger">Rejection Reason</label>
+              <div class="p-3 bg-danger bg-opacity-10 rounded border-start border-danger border-3">{{application.rejection_reason}}</div>
+            </div>
+            {{/if}}
+          </div>
+        </div>
+      </div>
+
+      <!-- Status History -->
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-clock-history me-2"></i>Status History</div>
+        <div class="card-body">
+          <div class="timeline">
+            {{#each statusHistory}}
+            <div class="timeline-item status-{{this.new_status}}">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <span class="badge-status badge-{{this.new_status}}">{{this.new_status}}</span>
+                  {{#if this.old_status}}
+                  <span class="text-muted small ms-2">from {{this.old_status}}</span>
+                  {{/if}}
+                  {{#if this.remarks}}
+                  <div class="text-muted small mt-1">{{this.remarks}}</div>
+                  {{/if}}
+                  {{#if this.changed_by_name}}
+                  <div class="text-muted small">by {{this.changed_by_name}}</div>
+                  {{/if}}
+                </div>
+                <div class="text-muted small">{{formatDate this.changed_at}}</div>
+              </div>
+            </div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+
+      <!-- Documents -->
+      <div class="card">
+        <div class="card-header"><i class="bi bi-paperclip me-2"></i>Documents ({{documents.length}})</div>
+        <div class="card-body">
+          {{#if documents.length}}
+          <div class="list-group list-group-flush">
+            {{#each documents}}
+            <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+              <div>
+                <i class="bi bi-file-earmark me-2 text-primary"></i>
+                <span class="fw-semibold">{{this.document_type}}</span>
+                <span class="text-muted small ms-2">{{this.original_name}}</span>
+              </div>
+              <div class="d-flex gap-2 align-items-center">
+                {{#if this.is_verified}}
+                <span class="badge bg-success">Verified</span>
+                {{else}}
+                <span class="badge bg-warning text-dark">Pending</span>
+                {{/if}}
+                <a href="/uploads/documents/{{this.stored_name}}" target="_blank" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </div>
+            </div>
+            {{/each}}
+          </div>
+          {{else}}
+          <p class="text-muted small mb-0">No documents uploaded.</p>
+          {{/if}}
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- Client Info -->
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-person me-2"></i>Client Information</div>
+        <div class="card-body">
+          <div class="fw-bold fs-6">{{application.client_name}}</div>
+          <div class="text-muted small mb-2"><span class="client-id-badge">{{application.client_id}}</span></div>
+          <div class="small"><i class="bi bi-geo-alt me-1"></i>{{application.barangay}}</div>
+          <div class="small"><i class="bi bi-telephone me-1"></i>{{application.client_contact}}</div>
+          <a href="/clients/{{application.client_id}}" class="btn btn-sm btn-outline-primary mt-2">
+            View Client Profile
+          </a>
+        </div>
+      </div>
+
+      <!-- Update Status (Staff only) -->
+      {{#if (neq currentUser.role 'client')}}
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-arrow-repeat me-2"></i>Update Status</div>
+        <div class="card-body">
+          <form action="/applications/{{application.id}}/status" method="POST">
+            <input type="hidden" name="_csrf" value="{{csrfToken}}">
+            <div class="mb-2">
+              <label class="form-label small">New Status</label>
+              <select class="form-select form-select-sm" name="status" id="statusSelect" required>
+                <option value="">Select Status</option>
+                <option value="under_review">Under Review</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="mb-2" id="amountField" style="display:none;">
+              <label class="form-label small">Amount Approved (₱)</label>
+              <input type="number" class="form-control form-control-sm" name="amount_approved" min="0" step="0.01">
+            </div>
+            <div class="mb-2" id="rejectionField" style="display:none;">
+              <label class="form-label small">Rejection Reason</label>
+              <textarea class="form-control form-control-sm" name="rejection_reason" rows="2"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Remarks</label>
+              <textarea class="form-control form-control-sm" name="remarks" rows="2" placeholder="Optional remarks..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-gov-primary btn-sm w-100">
+              <i class="bi bi-check-circle me-1"></i>Update Status
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Assign Staff -->
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-person-check me-2"></i>Assign Staff</div>
+        <div class="card-body">
+          <form action="/applications/{{application.id}}/assign" method="POST">
+            <input type="hidden" name="_csrf" value="{{csrfToken}}">
+            <div class="mb-2">
+              <select class="form-select form-select-sm" name="staff_id" required>
+                <option value="">Select Staff</option>
+                {{#each staffList}}
+                <option value="{{this.id}}" {{#if (eq ../application.assigned_to this.id)}}selected{{/if}}>{{this.name}}</option>
+                {{/each}}
+              </select>
+            </div>
+            <button type="submit" class="btn btn-outline-primary btn-sm w-100">Assign</button>
+          </form>
+        </div>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+</div>
+
+<script>
+  const statusSelect = document.getElementById('statusSelect');
+  if (statusSelect) {
+    statusSelect.addEventListener('change', function() {
+      document.getElementById('amountField').style.display = this.value === 'approved' ? 'block' : 'none';
+      document.getElementById('rejectionField').style.display = this.value === 'rejected' ? 'block' : 'none';
+    });
+  }
+</script>
